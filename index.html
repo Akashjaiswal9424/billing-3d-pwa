@@ -1,257 +1,395 @@
 <!DOCTYPE html>
-<html lang="hi" data-theme="dark">
+<html lang="hi" data-theme="light">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#0b1120" />
+<meta name="theme-color" content="#2563eb" />
 <title>3D POS & Khata — Multi-Tenant</title>
 <style>
 :root{
-  --bg-0:#060a13; --bg-1:#0d1526;
-  --glow-1:rgba(34,211,238,.16); --glow-2:rgba(245,185,66,.15);
-  --panel:rgba(17,26,46,.78); --panel-2:rgba(27,42,71,.68);
-  --line:rgba(148,163,184,.20);
-  --ink:#f1f5f9; --muted:#94a3b8;
-  --gold:#f5b942; --cyan:#22d3ee; --emerald:#10b981; --rose:#fb7185; --violet:#a78bfa;
-  --r:20px; --shadow:0 22px 55px rgba(0,0,0,.45);
+  /* white-blue palette */
+  --bg-1:#dbeafe; --bg-2:#eff6ff; --bg-3:#f8fafc;
+  --card:#f8fbff; --card-2:#ffffff;
+  --blue-1:#1d4ed8; --blue-2:#2563eb; --blue-3:#3b82f6; --blue-4:#60a5fa;
+  --blue-soft:#dbeafe; --blue-line:rgba(37,99,235,0.18);
+  --cyan:#0891b2; --gold:#d97706; --emerald:#059669; --rose:#e11d48;
+  --ink:#0f172a; --ink-2:#1e293b; --muted:#64748b; --muted-2:#94a3b8;
+  --line:rgba(37,99,235,0.12); --line-2:rgba(37,99,235,0.24);
+
+  /* neumorphic 3D shadows */
+  --sh-out: 10px 10px 24px rgba(100,116,139,0.28), -10px -10px 24px rgba(255,255,255,0.98);
+  --sh-out-sm: 5px 5px 12px rgba(100,116,139,0.24), -5px -5px 12px rgba(255,255,255,0.95);
+  --sh-out-lg: 14px 14px 34px rgba(100,116,139,0.34), -12px -12px 28px rgba(255,255,255,0.98);
+  --sh-in: inset 5px 5px 12px rgba(100,116,139,0.30), inset -5px -5px 12px rgba(255,255,255,0.95);
+  --sh-blue: 0 8px 22px rgba(37,99,235,0.38), inset 0 1px 0 rgba(255,255,255,0.45);
+  --sh-blue-lg: 0 14px 34px rgba(37,99,235,0.45), inset 0 1px 0 rgba(255,255,255,0.45);
+  --r:22px; --r-sm:14px;
 }
-html[data-theme="light"]{
-  --bg-0:#eef2f7; --bg-1:#dde6f1;
-  --glow-1:rgba(8,145,178,.14); --glow-2:rgba(217,119,6,.13);
-  --panel:rgba(255,255,255,.86); --panel-2:rgba(255,255,255,.96);
-  --line:rgba(15,23,42,.13);
-  --ink:#0f172a; --muted:#64748b;
-  --gold:#b45309; --cyan:#0e7490; --emerald:#047857; --rose:#be123c; --violet:#6d28d9;
-  --shadow:0 18px 40px rgba(15,23,42,.13);
+html[data-theme="dark"]{
+  --bg-1:#0b1220; --bg-2:#0f1a2e; --bg-3:#0a101c;
+  --card:#131f33; --card-2:#0f1a2c;
+  --blue-1:#1e3a8a; --blue-2:#2563eb; --blue-3:#3b82f6; --blue-4:#60a5fa;
+  --blue-soft:rgba(59,130,246,0.14); --blue-line:rgba(96,165,250,0.28);
+  --cyan:#22d3ee; --gold:#f5b942; --emerald:#10b981; --rose:#fb7185;
+  --ink:#e2e8f0; --ink-2:#cbd5e1; --muted:#94a3b8; --muted-2:#64748b;
+  --line:rgba(148,163,184,0.20); --line-2:rgba(96,165,250,0.32);
+  --sh-out: 10px 10px 26px rgba(0,0,0,0.55), -8px -8px 22px rgba(30,41,59,0.55);
+  --sh-out-sm: 5px 5px 14px rgba(0,0,0,0.5), -4px -4px 12px rgba(30,41,59,0.5);
+  --sh-out-lg: 14px 14px 36px rgba(0,0,0,0.6), -10px -10px 28px rgba(30,41,59,0.55);
+  --sh-in: inset 5px 5px 12px rgba(0,0,0,0.55), inset -5px -5px 12px rgba(30,41,59,0.5);
+  --sh-blue: 0 8px 22px rgba(37,99,235,0.55), inset 0 1px 0 rgba(255,255,255,0.2);
+  --sh-blue-lg: 0 14px 34px rgba(37,99,235,0.62), inset 0 1px 0 rgba(255,255,255,0.2);
 }
 *{box-sizing:border-box;font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;}
 html,body{height:100%;}
 body{
-  margin:0; min-height:100vh; color:var(--ink); padding:18px;
+  margin:0; min-height:100vh; color:var(--ink); padding:20px;
   background:
-    radial-gradient(900px 520px at 12% -8%, var(--glow-1), transparent 60%),
-    radial-gradient(820px 520px at 92% 6%, var(--glow-2), transparent 58%),
-    linear-gradient(160deg, var(--bg-0), var(--bg-1));
-  background-attachment:fixed; transition:background .35s ease, color .25s ease;
+    radial-gradient(900px 520px at 12% -8%, rgba(59,130,246,0.16), transparent 60%),
+    radial-gradient(820px 520px at 92% 6%, rgba(14,165,233,0.14), transparent 58%),
+    linear-gradient(160deg, var(--bg-1), var(--bg-2) 45%, var(--bg-3));
+  background-attachment:fixed;
+  transition:background .35s ease, color .25s ease;
 }
-::-webkit-scrollbar{width:9px;height:9px}
-::-webkit-scrollbar-thumb{background:rgba(148,163,184,.32);border-radius:20px}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--blue-4);border-radius:20px;border:2px solid transparent;background-clip:content-box}
 ::-webkit-scrollbar-track{background:transparent}
 .hidden{display:none!important}
 
-/* ---------- shared glass ---------- */
-.glass{
-  background:var(--panel); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
-  border:1px solid var(--line); border-radius:var(--r);
-  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.10);
-  transition:border-color .22s ease, background .3s ease, transform .22s ease;
+/* ============ 3D CARD ============ */
+.card{
+  background:var(--card);
+  border-radius:var(--r);
+  box-shadow:var(--sh-out);
+  transform-style:preserve-3d;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease;
+  border:1px solid var(--line);
 }
-.glass.lift:hover{border-color:rgba(245,185,66,.42); transform:translateY(-3px) rotateX(1deg);}
-.pad{padding:17px 18px;}
+.card.lift:hover{
+  transform:translateY(-5px) rotateX(1.2deg);
+  box-shadow:var(--sh-out-lg);
+  border-color:var(--line-2);
+}
+.pad{padding:18px 20px;}
 
-/* ---------- auth ---------- */
-.auth-wrap{
-  min-height:calc(100vh - 36px); display:flex; align-items:center; justify-content:center;
-  padding:20px 0;
-}
-.auth-card{
-  width:100%; max-width:440px; padding:26px 24px 22px;
-  animation:pop .35s ease;
-}
-@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+/* ============ AUTH ============ */
+.auth-wrap{min-height:calc(100vh - 40px);display:flex;align-items:center;justify-content:center;padding:20px 0;perspective:1400px;}
+.auth-card{width:100%;max-width:460px;padding:30px 28px 26px;animation:pop .45s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96) rotateX(4deg)}to{opacity:1;transform:none}}
 .auth-logo{
-  width:60px;height:60px;border-radius:18px;display:grid;place-items:center;margin:0 auto 12px;
-  font-weight:900;font-size:20px;color:#09101d;
-  background:linear-gradient(135deg,var(--gold),#fde68a 55%,var(--cyan));
-  box-shadow:0 14px 30px rgba(245,185,66,.30);
+  width:70px;height:70px;border-radius:22px;display:grid;place-items:center;margin:0 auto 14px;
+  font-weight:900;font-size:22px;color:#fff;letter-spacing:.5px;
+  background:linear-gradient(135deg,var(--blue-3),var(--blue-1));
+  box-shadow:0 14px 32px rgba(37,99,235,0.45), inset 0 2px 0 rgba(255,255,255,0.35), inset 0 -3px 6px rgba(0,0,0,0.18);
+  transform:rotate(-3deg);
 }
-.auth-card h1{text-align:center;margin:0;font-size:20px;letter-spacing:.3px}
-.auth-card .sub{text-align:center;color:var(--muted);font-size:12.5px;margin:5px 0 18px}
-.auth-tabs{display:flex;gap:6px;padding:4px;border-radius:14px;background:rgba(2,6,23,.55);border:1px solid var(--line);margin-bottom:16px}
-html[data-theme="light"] .auth-tabs{background:rgba(255,255,255,.7)}
-.auth-tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:9px;border-radius:11px;font-weight:800;font-size:13px;cursor:pointer;transition:.18s}
-.auth-tabs button.active{background:linear-gradient(135deg,var(--cyan),#0284c7);color:#04101c}
-.auth-card label{display:block;font-size:11.5px;font-weight:800;color:var(--muted);margin:10px 0 5px;letter-spacing:.3px;text-transform:uppercase}
-.auth-card input,.auth-card select{width:100%;padding:11px 13px;border-radius:12px;font-size:13.5px;color:var(--ink);background:rgba(2,6,23,.55);border:1px solid var(--line);outline:none;transition:.18s}
-html[data-theme="light"] .auth-card input,html[data-theme="light"] .auth-card select{background:rgba(255,255,255,.9)}
-.auth-card input:focus,.auth-card select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.14)}
-.auth-card .btn{width:100%;margin-top:14px;padding:12px;font-size:14px}
-.auth-card .btn.ghost{margin-top:8px;background:transparent;border:1px dashed var(--line)}
-.auth-msg{font-size:12px;color:var(--rose);margin-top:10px;min-height:16px;text-align:center;font-weight:700}
+.auth-card h1{text-align:center;margin:0;font-size:22px;letter-spacing:.3px;color:var(--blue-1);}
+html[data-theme="dark"] .auth-card h1{color:var(--blue-4);}
+.auth-card .sub{text-align:center;color:var(--muted);font-size:13px;margin:6px 0 20px;}
+.auth-tabs{display:flex;gap:6px;padding:5px;border-radius:16px;background:var(--blue-soft);box-shadow:var(--sh-in);margin-bottom:18px;}
+.auth-tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:10px;border-radius:12px;font-weight:800;font-size:13px;cursor:pointer;transition:.2s;}
+.auth-tabs button.active{background:linear-gradient(180deg,var(--blue-3),var(--blue-2));color:#fff;box-shadow:var(--sh-blue);}
+.auth-card label{display:block;font-size:11.5px;font-weight:800;color:var(--blue-1);margin:12px 0 6px;letter-spacing:.3px;text-transform:uppercase;}
+html[data-theme="dark"] .auth-card label{color:var(--blue-4);}
+.auth-card input,.auth-card select{
+  width:100%;padding:12px 14px;border-radius:14px;font-size:14px;color:var(--ink);
+  background:var(--card-2);border:1px solid var(--line);outline:none;box-shadow:var(--sh-in);transition:.2s;
+}
+.auth-card input:focus,.auth-card select:focus{border-color:var(--blue-3);box-shadow:var(--sh-in), 0 0 0 3px rgba(59,130,246,0.18);}
+.auth-card .btn{width:100%;margin-top:16px;padding:13px;font-size:14.5px;}
+.auth-card .btn.ghost{margin-top:10px;background:transparent;border:1.5px dashed var(--line-2);box-shadow:none;color:var(--blue-2);}
+.auth-card .btn.ghost:hover{background:var(--blue-soft);box-shadow:none;}
+.auth-msg{font-size:12.5px;color:var(--rose);margin-top:10px;min-height:18px;text-align:center;font-weight:700;}
 
-/* ---------- header ---------- */
-.shell{max-width:1380px;margin:0 auto;perspective:1500px;transition:max-width .28s ease}
-.shell.v-mobile{max-width:430px}
-.shell.v-tablet{max-width:860px}
-.shell.v-desktop{max-width:1380px}
-.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:15px 19px;margin-bottom:13px}
-.brand-row{display:flex;gap:12px;align-items:center;min-width:0}
-.badge-3d{width:50px;height:50px;flex:0 0 50px;border-radius:15px;display:grid;place-items:center;font-weight:900;font-size:16px;color:#09101d;letter-spacing:.5px;background:linear-gradient(135deg,var(--gold),#fde68a 55%,var(--cyan));box-shadow:0 12px 26px rgba(245,185,66,.28)}
-.brand h1{margin:0;font-size:18px;letter-spacing:.2px;line-height:1.25}
-.brand p{margin:2px 0 0;font-size:11.5px;color:var(--muted);line-height:1.45}
-.controls{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
-.seg{display:inline-flex;padding:3px;border-radius:12px;background:rgba(2,6,23,.55);border:1px solid var(--line)}
-html[data-theme="light"] .seg{background:rgba(255,255,255,.7)}
-.seg button{background:transparent;color:var(--muted);border:0;padding:6px 10px;border-radius:9px;font-size:11.5px;font-weight:700;cursor:pointer;transition:.18s}
-.seg button.active{background:linear-gradient(135deg,var(--cyan),#0284c7);color:#04101c}
-.btn{border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink);background:rgba(30,41,59,.72);transition:.18s ease;white-space:nowrap}
-html[data-theme="light"] .btn{background:rgba(255,255,255,.85)}
-.btn:hover{transform:translateY(-1px);border-color:var(--cyan)}
-.btn:active{transform:translateY(0) scale(.98)}
-.btn.gold{background:linear-gradient(135deg,var(--gold),#d97706);color:#0a0f1a;border:0}
-.btn.emerald{background:linear-gradient(135deg,var(--emerald),#059669);color:#03150e;border:0}
-.btn.rose{background:rgba(251,113,133,.16);color:var(--rose);border-color:rgba(251,113,133,.35)}
-.btn.ghost{background:transparent}
-.btn.sm{padding:5px 9px;font-size:11.5px;border-radius:10px}
+/* ============ BUTTONS ============ */
+.btn{
+  border:1px solid var(--line);border-radius:13px;padding:9px 14px;font-size:13px;font-weight:800;cursor:pointer;
+  color:var(--ink);background:linear-gradient(180deg,var(--card-2),var(--card));
+  box-shadow:var(--sh-out-sm);transition:.16s ease;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:6px;justify-content:center;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:var(--sh-out);border-color:var(--line-2);}
+.btn:active{transform:translateY(0) scale(.97);box-shadow:var(--sh-in);}
+.btn.blue{background:linear-gradient(180deg,var(--blue-3),var(--blue-2));color:#fff;border:0;box-shadow:var(--sh-blue);}
+.btn.blue:hover{box-shadow:var(--sh-blue-lg);}
+.btn.blue:active{box-shadow:inset 3px 3px 8px rgba(0,0,0,0.3);}
+.btn.gold{background:linear-gradient(180deg,#f59e0b,#d97706);color:#fff;border:0;box-shadow:0 8px 20px rgba(217,119,6,0.35);}
+.btn.emerald{background:linear-gradient(180deg,#10b981,#059669);color:#fff;border:0;box-shadow:0 8px 20px rgba(5,150,105,0.35);}
+.btn.rose{background:linear-gradient(180deg,#fb7185,#e11d48);color:#fff;border:0;box-shadow:0 8px 20px rgba(225,29,72,0.32);}
+.btn.ghost{background:transparent;box-shadow:none;color:var(--muted);}
+.btn.ghost:hover{background:var(--blue-soft);box-shadow:none;color:var(--blue-2);}
+.btn.sm{padding:6px 10px;font-size:11.5px;border-radius:11px;}
 
-/* ---------- kpis ---------- */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:13px}
-.kpi{padding:14px 16px;position:relative;overflow:hidden}
-.kpi::after{content:"";position:absolute;inset:auto -22px -32px auto;width:94px;height:94px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.20),transparent 70%);pointer-events:none}
-.kpi small{color:var(--muted);font-size:11px;display:block;letter-spacing:.4px;text-transform:uppercase;font-weight:800}
-.kpi strong{font-size:22px;font-weight:900;display:block;margin-top:5px;color:var(--gold);letter-spacing:.3px}
+/* ============ SHELL / HEADER ============ */
+.shell{max-width:1400px;margin:0 auto;perspective:1600px;transition:max-width .3s ease;}
+.shell.v-mobile{max-width:440px;}
+.shell.v-tablet{max-width:880px;}
+.shell.v-desktop{max-width:1400px;}
+.top{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;padding:16px 20px;margin-bottom:14px;}
+.brand-row{display:flex;gap:14px;align-items:center;min-width:0;}
+.badge-3d{
+  width:54px;height:54px;flex:0 0 54px;border-radius:17px;display:grid;place-items:center;
+  font-weight:900;font-size:17px;color:#fff;letter-spacing:.5px;
+  background:linear-gradient(135deg,var(--blue-3),var(--blue-1));
+  box-shadow:0 12px 26px rgba(37,99,235,0.42), inset 0 2px 0 rgba(255,255,255,0.35), inset 0 -3px 6px rgba(0,0,0,0.18);
+  transform:rotate(-4deg);
+}
+.brand h1{margin:0;font-size:19px;letter-spacing:.2px;line-height:1.25;color:var(--blue-1);}
+html[data-theme="dark"] .brand h1{color:var(--blue-4);}
+.brand p{margin:3px 0 0;font-size:12px;color:var(--muted);line-height:1.45;}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.seg{display:inline-flex;padding:4px;border-radius:14px;background:var(--blue-soft);box-shadow:var(--sh-in);}
+.seg button{background:transparent;color:var(--muted);border:0;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;transition:.18s;}
+.seg button.active{background:linear-gradient(180deg,var(--blue-3),var(--blue-2));color:#fff;box-shadow:var(--sh-blue);}
 
-/* ---------- layout ---------- */
-.pos-grid{display:grid;grid-template-columns:1.38fr .95fr;gap:13px;margin-bottom:13px}
-@media(max-width:1000px){.pos-grid{grid-template-columns:1fr}}
-.sec-head{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:12px;flex-wrap:wrap}
-.sec-head h2{margin:0;font-size:15px;letter-spacing:.2px}
-.sec-head h2 span{color:var(--cyan)}
+/* ============ KPI ============ */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:14px;}
+.kpi{padding:16px 18px;position:relative;overflow:hidden;}
+.kpi::before{
+  content:"";position:absolute;top:0;left:0;width:4px;height:100%;
+  background:linear-gradient(180deg,var(--blue-3),var(--blue-1));
+}
+.kpi small{color:var(--muted);font-size:11px;display:block;letter-spacing:.5px;text-transform:uppercase;font-weight:800;}
+.kpi strong{font-size:24px;font-weight:900;display:block;margin-top:6px;color:var(--blue-2);letter-spacing:.3px;}
+html[data-theme="dark"] .kpi strong{color:var(--blue-4);}
 
-.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin-bottom:11px}
-input,select{width:100%;padding:9px 11px;border-radius:11px;font-size:13px;color:var(--ink);background:rgba(2,6,23,.55);border:1px solid var(--line);outline:none;transition:.18s}
-html[data-theme="light"] input,html[data-theme="light"] select{background:rgba(255,255,255,.9)}
-input::placeholder{color:var(--muted);opacity:.85}
-input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.14)}
-select option{background:#0f172a;color:#f1f5f9}
-html[data-theme="light"] select option{background:#fff;color:#0f172a}
+/* ============ POS GRID ============ */
+.pos-grid{display:grid;grid-template-columns:1.4fr .95fr;gap:14px;margin-bottom:14px;}
+@media(max-width:1000px){.pos-grid{grid-template-columns:1fr;}}
+.sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px;flex-wrap:wrap;}
+.sec-head h2{margin:0;font-size:15.5px;letter-spacing:.2px;color:var(--blue-1);}
+html[data-theme="dark"] .sec-head h2{color:var(--blue-4);}
+.sec-head h2 span{color:var(--cyan);}
 
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:11px}
-.chip{border:1px solid var(--line);background:rgba(2,6,23,.5);color:var(--muted);padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;transition:.18s;display:inline-flex;align-items:center;gap:5px}
-html[data-theme="light"] .chip{background:rgba(255,255,255,.8)}
-.chip:hover{border-color:var(--cyan);color:var(--ink)}
-.chip.active{background:linear-gradient(135deg,var(--gold),#d97706);color:#0a0f1a;border-color:transparent}
+.inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px;}
+input,select{
+  width:100%;padding:10px 13px;border-radius:13px;font-size:13.5px;color:var(--ink);
+  background:var(--card-2);border:1px solid var(--line);outline:none;box-shadow:var(--sh-in);transition:.18s;
+}
+input::placeholder{color:var(--muted-2);}
+input:focus,select:focus{border-color:var(--blue-3);box-shadow:var(--sh-in), 0 0 0 3px rgba(59,130,246,0.18);}
+select option{background:var(--card-2);color:var(--ink);}
 
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px;max-height:430px;overflow:auto;padding-right:3px}
-.tile{position:relative;text-align:left;padding:11px 12px;border-radius:15px;cursor:pointer;background:var(--panel-2);border:1px solid var(--line);color:var(--ink);transition:.18s ease;box-shadow:0 10px 22px rgba(0,0,0,.26)}
-.tile:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 16px 30px rgba(0,0,0,.34)}
-.tile:active{transform:translateY(-1px) scale(.985)}
-.tile .ico{font-size:20px;line-height:1}
-.tile .sku{font-size:9.5px;color:var(--cyan);font-weight:800;letter-spacing:.5px;margin-top:4px}
-.tile .name{font-size:13px;font-weight:700;margin:3px 0 6px;line-height:1.3}
-.tile .price{font-size:14.5px;font-weight:900;color:var(--gold)}
-.tile .del{position:absolute;top:5px;right:5px;width:21px;height:21px;border-radius:8px;border:0;cursor:pointer;background:rgba(251,113,133,.16);color:var(--rose);font-size:14px;line-height:1;font-weight:800;opacity:0;transition:.18s}
-.tile:hover .del{opacity:1}
-.tile .del:hover{background:rgba(251,113,133,.35)}
+/* ============ SCAN BAR ============ */
+.scan-bar{
+  display:flex;gap:8px;align-items:center;margin-bottom:12px;
+  padding:10px 12px;border-radius:15px;background:var(--blue-soft);box-shadow:var(--sh-in);
+}
+.scan-bar input{flex:1;background:var(--card-2);}
+.scan-bar .scan-dot{width:11px;height:11px;border-radius:50%;background:var(--muted-2);box-shadow:inset 0 1px 2px rgba(0,0,0,0.2);transition:.2s;}
+.scan-bar.on .scan-dot{background:var(--emerald);box-shadow:0 0 10px var(--emerald), inset 0 1px 2px rgba(255,255,255,0.4);}
+.scan-bar.on{background:rgba(16,185,129,0.14);}
 
-/* ---------- slip ---------- */
-.slip-list{display:flex;flex-direction:column;gap:7px;max-height:310px;overflow:auto;padding-right:3px}
-.slip-item{display:grid;grid-template-columns:1fr auto auto auto;gap:9px;align-items:center;padding:9px 11px;border-radius:13px;background:rgba(2,6,23,.48);border:1px solid var(--line);font-size:12.5px;animation:pop .2s ease}
-html[data-theme="light"] .slip-item{background:rgba(255,255,255,.75)}
-.slip-item small{color:var(--muted);font-size:11px}
-.si-qty{display:flex;align-items:center;gap:6px}
-.si-qty button{width:25px;height:25px;border-radius:8px;border:1px solid var(--line);background:rgba(30,41,59,.8);color:var(--ink);font-weight:900;cursor:pointer;font-size:13px;line-height:1;transition:.15s}
-.si-qty button:hover{border-color:var(--cyan);background:rgba(34,211,238,.16)}
-.si-amt{font-weight:900;color:var(--gold);font-size:13px;min-width:58px;text-align:right}
-.si-del{background:transparent;border:0;color:var(--rose);font-size:16px;cursor:pointer;padding:0 2px;line-height:1}
-.si-del:hover{transform:scale(1.2)}
-.totals{margin-top:11px;border-top:1px dashed var(--line);padding-top:11px;display:flex;flex-direction:column;gap:6px}
-.trow{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--muted)}
-.trow b{color:var(--ink);font-weight:800}
-.total-bar{display:flex;justify-content:space-between;align-items:center;margin-top:9px;padding:12px 15px;border-radius:15px;background:linear-gradient(135deg,rgba(245,185,66,.16),rgba(34,211,238,.12));border:1px solid rgba(245,185,66,.35)}
-.total-bar span{font-weight:800;letter-spacing:1px;font-size:12px;color:var(--muted)}
-.total-bar strong{font-size:22px;color:var(--gold);letter-spacing:.5px}
+/* ============ CHIPS ============ */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.chip{
+  border:1px solid var(--line);background:var(--card);color:var(--muted);
+  padding:7px 13px;border-radius:999px;font-size:12.5px;font-weight:800;cursor:pointer;transition:.18s;
+  box-shadow:var(--sh-out-sm);display:inline-flex;align-items:center;gap:5px;
+}
+.chip:hover{transform:translateY(-2px);border-color:var(--blue-3);color:var(--blue-2);}
+.chip:active{box-shadow:var(--sh-in);transform:translateY(0);}
+.chip.active{background:linear-gradient(180deg,var(--blue-3),var(--blue-2));color:#fff;border-color:transparent;box-shadow:var(--sh-blue);}
 
-.khata-status{font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:10px;margin-bottom:9px;display:flex;align-items:center;gap:6px}
-.khata-status.new{background:rgba(34,211,238,.14);color:var(--cyan);border:1px solid rgba(34,211,238,.3)}
-.khata-status.old{background:rgba(245,185,66,.14);color:var(--gold);border:1px solid rgba(245,185,66,.3)}
-.change-box{padding:10px 14px;border-radius:13px;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.3);color:var(--emerald);font-weight:800;font-size:13px;display:flex;justify-content:space-between;margin-top:9px}
-.change-box.due{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.3);color:var(--rose)}
+/* ============ PRODUCT TILES ============ */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;max-height:470px;overflow:auto;padding-right:4px;}
+.tile{
+  position:relative;text-align:left;padding:11px;border-radius:17px;cursor:pointer;
+  background:var(--card);border:1px solid var(--line);color:var(--ink);
+  transition:.22s cubic-bezier(.34,1.56,.64,1);box-shadow:var(--sh-out-sm);
+  display:flex;flex-direction:column;
+}
+.tile:hover{transform:translateY(-5px) scale(1.02);border-color:var(--blue-3);box-shadow:var(--sh-out);}
+.tile:active{transform:translateY(-1px) scale(.99);box-shadow:var(--sh-in);}
+.tile .photo{
+  width:100%;height:76px;border-radius:11px;object-fit:cover;margin-bottom:7px;
+  background:var(--blue-soft);border:1px solid var(--line);
+}
+.tile .ico{font-size:26px;line-height:1;margin-bottom:4px;text-align:center;padding:14px 0;background:var(--blue-soft);border-radius:11px;margin-bottom:7px;}
+.tile .sku{font-size:10px;color:var(--cyan);font-weight:800;letter-spacing:.5px;}
+.tile .name{font-size:13px;font-weight:800;margin:3px 0 6px;line-height:1.3;flex:1;}
+.tile .price{font-size:15px;font-weight:900;color:var(--blue-2);}
+html[data-theme="dark"] .tile .price{color:var(--blue-4);}
+.tile .del{
+  position:absolute;top:6px;right:6px;width:23px;height:23px;border-radius:9px;border:0;cursor:pointer;
+  background:rgba(225,29,72,0.14);color:var(--rose);font-size:15px;line-height:1;font-weight:900;
+  opacity:0;transition:.18s;
+}
+.tile:hover .del{opacity:1;}
+.tile .del:hover{background:var(--rose);color:#fff;transform:scale(1.1);}
 
-/* ---------- bottom tabs ---------- */
-.tabbar{display:flex;gap:5px;padding:5px;border-radius:15px;background:rgba(2,6,23,.55);border:1px solid var(--line);margin-bottom:13px;overflow-x:auto}
-html[data-theme="light"] .tabbar{background:rgba(255,255,255,.7)}
-.tabbar button{flex:1;min-width:82px;border:0;background:transparent;color:var(--muted);padding:9px 10px;border-radius:11px;font-weight:800;font-size:12px;cursor:pointer;transition:.18s;white-space:nowrap}
-.tabbar button.active{background:linear-gradient(135deg,var(--cyan),#0284c7);color:#04101c}
-.tabpane{display:none}
-.tabpane.active{display:block;animation:pop .22s ease}
+/* ============ SLIP ============ */
+.slip-list{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow:auto;padding-right:4px;}
+.slip-item{
+  display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;
+  padding:10px 12px;border-radius:15px;background:var(--card-2);border:1px solid var(--line);
+  font-size:13px;box-shadow:var(--sh-out-sm);animation:pop .22s cubic-bezier(.34,1.56,.64,1);
+}
+.slip-item small{color:var(--muted);font-size:11.5px;}
+.si-qty{display:flex;align-items:center;gap:7px;}
+.si-qty button{
+  width:27px;height:27px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-weight:900;cursor:pointer;font-size:14px;line-height:1;
+  transition:.15s;box-shadow:var(--sh-out-sm);
+}
+.si-qty button:hover{border-color:var(--blue-3);background:var(--blue-soft);transform:translateY(-1px);}
+.si-qty button:active{box-shadow:var(--sh-in);transform:translateY(0);}
+.si-amt{font-weight:900;color:var(--blue-2);font-size:13.5px;min-width:62px;text-align:right;}
+html[data-theme="dark"] .si-amt{color:var(--blue-4);}
+.si-del{background:transparent;border:0;color:var(--rose);font-size:17px;cursor:pointer;padding:0 3px;line-height:1;font-weight:900;}
+.si-del:hover{transform:scale(1.25);}
 
-.row-card{display:flex;justify-content:space-between;align-items:center;gap:9px;padding:10px 12px;border-radius:13px;background:rgba(2,6,23,.42);border:1px solid var(--line);margin-bottom:7px;font-size:12.5px;transition:.18s}
-html[data-theme="light"] .row-card{background:rgba(255,255,255,.72)}
-.row-card:hover{border-color:rgba(34,211,238,.45)}
-.row-card small{color:var(--muted);font-size:11px}
-.badge{font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:999px;letter-spacing:.4px;display:inline-block}
-.badge.cash{background:rgba(16,185,129,.16);color:var(--emerald)}
-.badge.upi{background:rgba(34,211,238,.16);color:var(--cyan)}
-.badge.khata{background:rgba(245,185,66,.16);color:var(--gold)}
-.empty{color:var(--muted);font-size:12.5px;padding:14px 4px;text-align:center}
+.totals{margin-top:12px;border-top:2px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px;}
+.trow{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);font-weight:700;}
+.trow b{color:var(--ink);font-weight:900;}
+.trow input{max-width:110px;text-align:right;padding:7px 10px;font-size:13px;}
+.total-bar{
+  display:flex;justify-content:space-between;align-items:center;margin-top:11px;padding:14px 17px;
+  border-radius:17px;background:linear-gradient(135deg,var(--blue-3),var(--blue-1));
+  box-shadow:var(--sh-blue);color:#fff;
+}
+.total-bar span{font-weight:800;letter-spacing:1.2px;font-size:12.5px;opacity:.9;}
+.total-bar strong{font-size:24px;letter-spacing:.5px;text-shadow:0 2px 4px rgba(0,0,0,0.2);}
 
-.ledger{margin:4px 0 10px 0;padding:10px 12px;border-radius:12px;background:rgba(2,6,23,.35);border:1px dashed var(--line);font-size:12px}
-html[data-theme="light"] .ledger{background:rgba(255,255,255,.5)}
-.ledger-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dotted var(--line)}
-.ledger-row:last-child{border-bottom:0}
-.ledger-row .amt.in{color:var(--emerald);font-weight:800}
-.ledger-row .amt.out{color:var(--gold);font-weight:800}
+.khata-status{
+  font-size:12px;font-weight:800;padding:8px 12px;border-radius:12px;margin-bottom:10px;
+  display:flex;align-items:center;gap:7px;
+}
+.khata-status.new{background:rgba(8,145,178,0.14);color:var(--cyan);border:1px solid rgba(8,145,178,0.32);}
+.khata-status.old{background:rgba(217,119,6,0.14);color:var(--gold);border:1px solid rgba(217,119,6,0.32);}
+.change-box{
+  padding:11px 15px;border-radius:14px;background:rgba(5,150,105,0.14);
+  border:1px solid rgba(5,150,105,0.32);color:var(--emerald);font-weight:900;font-size:13.5px;
+  display:flex;justify-content:space-between;margin-top:11px;box-shadow:var(--sh-out-sm);
+}
+.change-box.due{background:rgba(225,29,72,0.14);border-color:rgba(225,29,72,0.32);color:var(--rose);}
 
-.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:12px;background:rgba(2,6,23,.4);border:1px solid var(--line);margin-bottom:7px;font-size:12.5px;font-weight:700}
-html[data-theme="light"] .toggle-row{background:rgba(255,255,255,.65)}
-.switch{position:relative;width:42px;height:23px;border-radius:999px;background:rgba(148,163,184,.3);cursor:pointer;transition:.2s;flex:0 0 42px}
-.switch.on{background:linear-gradient(135deg,var(--emerald),#059669)}
-.switch::after{content:"";position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff;transition:.2s}
-.switch.on::after{left:21px}
+/* ============ TABS ============ */
+.tabbar{display:flex;gap:6px;padding:6px;border-radius:17px;background:var(--blue-soft);box-shadow:var(--sh-in);margin-bottom:14px;overflow-x:auto;}
+.tabbar button{
+  flex:1;min-width:90px;border:0;background:transparent;color:var(--muted);
+  padding:10px 12px;border-radius:12px;font-weight:800;font-size:12.5px;cursor:pointer;transition:.18s;white-space:nowrap;
+}
+.tabbar button:hover{color:var(--blue-2);}
+.tabbar button.active{background:linear-gradient(180deg,var(--blue-3),var(--blue-2));color:#fff;box-shadow:var(--sh-blue);}
+.tabpane{display:none;}
+.tabpane.active{display:block;animation:pop .25s cubic-bezier(.34,1.56,.64,1);}
 
-/* ---------- modal ---------- */
-.modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:18px;z-index:60}
-.modal-backdrop.open{display:flex}
-.modal{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;max-width:560px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:pop .25s ease}
-.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+/* ============ ROW CARDS ============ */
+.row-card{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:12px 14px;border-radius:15px;background:var(--card-2);border:1px solid var(--line);
+  margin-bottom:9px;font-size:13px;transition:.18s;box-shadow:var(--sh-out-sm);
+}
+.row-card:hover{border-color:var(--blue-3);transform:translateY(-1px);}
+.row-card small{color:var(--muted);font-size:11.5px;}
+.badge{font-size:10px;font-weight:900;padding:3px 9px;border-radius:999px;letter-spacing:.4px;display:inline-block;}
+.badge.cash{background:rgba(5,150,105,0.16);color:var(--emerald);}
+.badge.upi{background:rgba(8,145,178,0.16);color:var(--cyan);}
+.badge.khata{background:rgba(217,119,6,0.16);color:var(--gold);}
+.empty{color:var(--muted);font-size:13px;padding:18px 4px;text-align:center;}
 
-/* ---------- receipt ---------- */
-.rcpt{background:#fff;color:#000;padding:20px 22px;border-radius:10px;font-size:12.5px;line-height:1.5}
-.rcpt-head{text-align:center;border-bottom:2px solid #000;padding-bottom:9px;margin-bottom:9px}
-.rcpt-head h2{margin:0;font-size:18px;letter-spacing:.3px}
-.rcpt-head p{margin:2px 0 0;font-size:11px;color:#333}
-.rcpt-bar{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;margin-bottom:3px}
-.rcpt-tbl{width:100%;border-collapse:collapse;margin:10px 0;font-size:12px}
-.rcpt-tbl th{border-bottom:1.5px solid #000;padding:5px 4px;text-align:left;font-size:11px;letter-spacing:.3px}
-.rcpt-tbl td{padding:4px 4px;border-bottom:1px dotted #bbb}
-.rcpt-tbl .r{text-align:right}
-.rcpt-tbl .c{text-align:center}
-.rcpt-tot{display:flex;flex-direction:column;gap:3px;font-size:12px;margin-top:7px}
-.rcpt-tot>div{display:flex;justify-content:space-between}
-.rcpt-tot .grand{border-top:2px solid #000;margin-top:4px;padding-top:5px;font-size:14.5px;font-weight:900}
-.rcpt-note{text-align:center;font-size:11px;margin:12px 0 0;color:#333}
-.rcpt-sign{display:flex;justify-content:space-between;margin-top:22px;padding-top:8px;border-top:1px dashed #000;font-size:11px}
+/* ============ LEDGER ============ */
+.ledger{margin:8px 0 10px 0;padding:11px 13px;border-radius:13px;background:var(--blue-soft);box-shadow:var(--sh-in);font-size:12px;}
+.ledger-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dotted var(--line-2);}
+.ledger-row:last-child{border-bottom:0;}
+.ledger-row .amt.in{color:var(--emerald);font-weight:900;}
+.ledger-row .amt.out{color:var(--gold);font-weight:900;}
 
-/* ---------- label ---------- */
-.labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
-.label-card{border:1.5px dashed #000;border-radius:8px;padding:10px;background:#fff;color:#000;text-align:center}
-.label-card .ln{font-size:11px;font-weight:800}
-.label-card .lp{font-size:16px;font-weight:900;margin:4px 0}
-.label-card .ls{font-size:9.5px;color:#333}
-.label-card svg{max-width:100%;height:auto}
+/* ============ TOGGLE SWITCH ============ */
+.toggle-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 14px;border-radius:14px;background:var(--card-2);border:1px solid var(--line);
+  margin-bottom:8px;font-size:13px;font-weight:800;box-shadow:var(--sh-out-sm);
+}
+.switch{position:relative;width:46px;height:25px;border-radius:999px;background:var(--muted-2);cursor:pointer;transition:.25s;flex:0 0 46px;box-shadow:var(--sh-in);}
+.switch.on{background:linear-gradient(180deg,var(--blue-3),var(--blue-2));box-shadow:var(--sh-blue);}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.25s cubic-bezier(.34,1.56,.64,1);box-shadow:0 2px 5px rgba(0,0,0,0.25);}
+.switch.on::after{left:23px;}
 
-/* ---------- toast ---------- */
-.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,26px);opacity:0;pointer-events:none;padding:11px 20px;border-radius:14px;font-size:13px;font-weight:700;z-index:99;background:rgba(16,185,129,.95);color:#03150e;box-shadow:0 14px 34px rgba(0,0,0,.4);transition:opacity .25s, transform .25s}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.toast.warn{background:rgba(245,185,66,.95);color:#1a1204}
-.toast.err{background:rgba(251,113,133,.95);color:#2a0710}
+/* ============ MODAL ============ */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(15,23,42,0.72);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;padding:20px;z-index:60;
+}
+.modal-backdrop.open{display:flex;}
+.modal{
+  background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;
+  max-width:580px;width:100%;max-height:92vh;overflow:auto;box-shadow:var(--sh-out-lg);
+  animation:pop .3s cubic-bezier(.34,1.56,.64,1);
+}
+.modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:13px;flex-wrap:wrap;}
 
-/* ---------- print ---------- */
-#printArea{display:none}
+/* ============ RECEIPT ============ */
+.rcpt{background:#fff;color:#000;padding:22px 24px;border-radius:12px;font-size:12.5px;line-height:1.5;font-family:"Segoe UI",sans-serif;}
+.rcpt-head{text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:10px;}
+.rcpt-head h2{margin:0;font-size:19px;letter-spacing:.3px;}
+.rcpt-head p{margin:2px 0 0;font-size:11px;color:#333;}
+.rcpt-bar{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;margin-bottom:4px;}
+.rcpt-tbl{width:100%;border-collapse:collapse;margin:11px 0;font-size:12px;}
+.rcpt-tbl th{border-bottom:1.5px solid #000;padding:6px 4px;text-align:left;font-size:11px;letter-spacing:.3px;}
+.rcpt-tbl td{padding:5px 4px;border-bottom:1px dotted #bbb;}
+.rcpt-tbl .r{text-align:right;}
+.rcpt-tbl .c{text-align:center;}
+.rcpt-tot{display:flex;flex-direction:column;gap:4px;font-size:12px;margin-top:8px;}
+.rcpt-tot>div{display:flex;justify-content:space-between;}
+.rcpt-tot .grand{border-top:2px solid #000;margin-top:5px;padding-top:6px;font-size:15px;font-weight:900;}
+.rcpt-note{text-align:center;font-size:11px;margin:13px 0 0;color:#333;}
+.rcpt-sign{display:flex;justify-content:space-between;margin-top:24px;padding-top:9px;border-top:1px dashed #000;font-size:11px;}
+
+/* ============ LABELS ============ */
+.labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:11px;}
+.label-card{border:1.5px dashed #000;border-radius:9px;padding:11px;background:#fff;color:#000;text-align:center;}
+.label-card .ln{font-size:11px;font-weight:800;}
+.label-card .lp{font-size:17px;font-weight:900;margin:5px 0;}
+.label-card .ls{font-size:9.5px;color:#333;margin:3px 0;}
+.label-card svg{max-width:100%;height:auto;margin-top:4px;}
+
+/* ============ PHOTO UPLOAD ============ */
+.photo-upload{
+  display:flex;align-items:center;gap:10px;padding:10px;border-radius:13px;
+  background:var(--blue-soft);box-shadow:var(--sh-in);margin-bottom:10px;
+}
+.photo-preview{
+  width:56px;height:56px;border-radius:11px;background:var(--card-2);border:1px solid var(--line);
+  display:grid;place-items:center;font-size:22px;color:var(--muted-2);overflow:hidden;flex:0 0 56px;
+}
+.photo-preview img{width:100%;height:100%;object-fit:cover;}
+.photo-upload label.btn{flex:1;}
+
+/* ============ REPORT ============ */
+.rep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px;}
+.rep-card{padding:14px 16px;border-radius:16px;background:var(--card-2);border:1px solid var(--line);box-shadow:var(--sh-out-sm);}
+.rep-card small{font-size:11px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.4px;}
+.rep-card strong{display:block;font-size:20px;font-weight:900;color:var(--blue-2);margin-top:5px;}
+html[data-theme="dark"] .rep-card strong{color:var(--blue-4);}
+
+/* ============ TOAST ============ */
+.toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);opacity:0;pointer-events:none;
+  padding:12px 22px;border-radius:15px;font-size:13px;font-weight:800;z-index:99;
+  background:linear-gradient(180deg,#10b981,#059669);color:#fff;box-shadow:0 14px 34px rgba(5,150,105,0.45);
+  transition:opacity .25s, transform .25s cubic-bezier(.34,1.56,.64,1);
+}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+.toast.warn{background:linear-gradient(180deg,#f59e0b,#d97706);box-shadow:0 14px 34px rgba(217,119,6,0.45);}
+.toast.err{background:linear-gradient(180deg,#fb7185,#e11d48);box-shadow:0 14px 34px rgba(225,29,72,0.45);}
+
+/* ============ PRINT ============ */
+#printArea{display:none;}
 @media print{
-  body{background:#fff!important;padding:0!important;margin:0!important}
-  .shell,.modal-backdrop,.toast,#auth{display:none!important}
-  #printArea{display:block!important}
-  #printArea .rcpt{padding:0;border-radius:0}
-  body.print-thermal #printArea .rcpt{width:76mm;font-size:10.5px;margin:0 auto}
-  body.print-thermal #printArea .rcpt-head h2{font-size:15px}
-  body.print-label #printArea .rcpt{display:none}
-  body.print-label #printArea .labels{display:grid!important}
-  body.print-a4 #printArea .rcpt{max-width:100%}
-  @page{size:A4;margin:12mm}
-  body.print-thermal @page{size:80mm auto;margin:2mm}
-  body.print-label @page{size:auto;margin:4mm}
+  body{background:#fff!important;padding:0!important;margin:0!important;}
+  .shell,.modal-backdrop,.toast,#auth{display:none!important;}
+  #printArea{display:block!important;}
+  #printArea .rcpt{padding:0;border-radius:0;}
+  body.print-thermal #printArea .rcpt{width:76mm;font-size:10.5px;margin:0 auto;}
+  body.print-thermal #printArea .rcpt-head h2{font-size:15px;}
+  body.print-label #printArea .rcpt{display:none;}
+  body.print-label #printArea .labels{display:grid!important;}
+  body.print-a4 #printArea .rcpt{max-width:100%;}
+  @page{size:A4;margin:12mm;}
+  body.print-thermal @page{size:80mm auto;margin:2mm;}
+  body.print-label @page{size:auto;margin:4mm;}
 }
 </style>
 </head>
@@ -259,17 +397,16 @@ html[data-theme="light"] .toggle-row{background:rgba(255,255,255,.65)}
 
 <!-- ===================== AUTH ===================== -->
 <div id="auth" class="auth-wrap">
-  <div class="auth-card glass">
+  <div class="auth-card card">
     <div class="auth-logo">3D</div>
-    <h1 id="authTitle">जैयसवाल POS</h1>
-    <p class="sub" id="authSub">अपनी दुकान लॉगिन करें या नया रजिस्टर करें</p>
+    <h1>POS & Khata</h1>
+    <p class="sub">अपनी दुकान लॉगिन करें या नया रजिस्टर करें</p>
 
     <div class="auth-tabs">
       <button data-atab="login" class="active">लॉगिन</button>
       <button data-atab="register">रजिस्टर</button>
     </div>
 
-    <!-- LOGIN -->
     <div id="loginPane">
       <label>दुकान चुनें</label>
       <select id="loginShop"></select>
@@ -284,12 +421,11 @@ html[data-theme="light"] .toggle-row{background:rgba(255,255,255,.65)}
       </div>
       <label>पासवर्ड या PIN</label>
       <input id="loginCred" type="password" placeholder="पासवर्ड / 4-अंकीय PIN" />
-      <button class="btn gold" id="loginBtn">लॉगिन करें</button>
+      <button class="btn blue" id="loginBtn">लॉगिन करें</button>
       <button class="btn ghost" id="demoBtn">डेमो (जैयसवाल) खोलें</button>
       <div class="auth-msg" id="loginMsg"></div>
     </div>
 
-    <!-- REGISTER -->
     <div id="registerPane" class="hidden">
       <label>दुकान का नाम *</label>
       <input id="regShop" placeholder="जैसे: शर्मा जनरल स्टोर" />
@@ -305,7 +441,7 @@ html[data-theme="light"] .toggle-row{background:rgba(255,255,255,.65)}
       <input id="regPass" type="password" placeholder="कम से कम 4 अक्षर" />
       <label>PIN * (4 अंक)</label>
       <input id="regPin" type="password" maxlength="4" placeholder="4 अंकीय PIN" />
-      <button class="btn gold" id="registerBtn">रजिस्टर करें</button>
+      <button class="btn blue" id="registerBtn">रजिस्टर करें</button>
       <div class="auth-msg" id="regMsg"></div>
     </div>
   </div>
@@ -314,7 +450,7 @@ html[data-theme="light"] .toggle-row{background:rgba(255,255,255,.65)}
 <!-- ===================== APP ===================== -->
 <div id="app" class="shell v-desktop hidden">
 
-  <header class="glass lift top">
+  <header class="card lift top">
     <div class="brand-row">
       <div class="badge-3d">3D</div>
       <div class="brand">
@@ -326,55 +462,66 @@ html[data-theme="light"] .toggle-row{background:rgba(255,255,255,.65)}
       <div class="seg">
         <button id="vMob" data-view="mobile">Mobile</button>
         <button id="vTab" data-view="tablet">Tablet</button>
-        <button id="vDesk" class="active" data-view="desktop">Desktop</button>
+        <button id="vDesk" data-view="desktop" class="active">Desktop</button>
       </div>
+      <button class="btn" data-act="theme" id="themeBtn">🌙 Dark</button>
       <button class="btn" data-act="lang" id="langBtn">English</button>
-      <button class="btn" data-act="theme" id="themeBtn">☀ Light</button>
-      <button class="btn" data-act="logout">⎋ Logout</button>
+      <button class="btn rose" data-act="logout">⎋ Logout</button>
     </div>
   </header>
 
-  <!-- KPIs -->
   <section class="kpis">
-    <div class="glass lift kpi"><small id="kSalesL">आज की बिक्री</small><strong id="kSales">₹0</strong></div>
-    <div class="glass lift kpi"><small id="kBillsL">कुल बिल</small><strong id="kBills">0</strong></div>
-    <div class="glass lift kpi"><small id="kKhataL">बकाया खाता</small><strong id="kKhata">₹0</strong></div>
-    <div class="glass lift kpi"><small id="kCatL">कैटलॉग आइटम</small><strong id="kCat">0</strong></div>
+    <div class="card lift kpi"><small id="kSalesL">आज की बिक्री</small><strong id="kSales">₹0</strong></div>
+    <div class="card lift kpi"><small id="kBillsL">कुल बिल</small><strong id="kBills">0</strong></div>
+    <div class="card lift kpi"><small id="kKhataL">बकाया खाता</small><strong id="kKhata">₹0</strong></div>
+    <div class="card lift kpi"><small id="kCatL">कैटलॉग आइटम</small><strong id="kCat">0</strong></div>
   </section>
 
-  <!-- POS -->
   <main class="pos-grid">
-    <!-- catalog -->
-    <section class="glass pad no-print">
+    <section class="card pad no-print">
       <div class="sec-head">
         <h2>🧾 <span id="catTitle">कैटलॉग</span></h2>
         <input id="searchCat" placeholder="Search SKU / Name..." data-act="searchCat" style="max-width:190px" />
       </div>
+
+      <div class="scan-bar" id="scanBar">
+        <span class="scan-dot"></span>
+        <input id="scanIn" placeholder="📷 बारकोड स्कैन करें (SKU टाइप करें + Enter)" autocomplete="off" />
+        <button class="btn sm" data-act="toggleScan" id="scanBtn">Scanner OFF</button>
+      </div>
+
       <div class="chips" id="catChips"></div>
       <div class="tiles" id="catalogTiles"></div>
 
-      <div style="margin-top:15px;padding-top:13px;border-top:1px solid var(--line)">
+      <div style="margin-top:16px;padding-top:14px;border-top:2px dashed var(--line);">
+        <div class="photo-upload">
+          <div class="photo-preview" id="photoPreview">📷</div>
+          <label class="btn">
+            📷 Choose Photo
+            <input type="file" id="photoIn" accept="image/*" hidden />
+          </label>
+          <button class="btn ghost sm" data-act="clearPhoto">✕</button>
+        </div>
         <div class="inputs" style="margin-bottom:0">
           <input id="skuIn" placeholder="SKU" />
           <input id="nameIn" placeholder="आइटम नाम" />
           <select id="catIn"></select>
           <input id="priceIn" type="number" min="0" step="0.01" placeholder="रेट ₹" />
-          <button class="btn emerald" data-act="addCatalog">+ Add</button>
+          <button class="btn blue" data-act="addCatalog">+ Add Item</button>
         </div>
       </div>
     </section>
 
-    <!-- slip -->
-    <section class="glass pad">
+    <section class="card pad">
       <div class="sec-head">
         <h2>🧮 बिल #<span id="billNo">101</span></h2>
-        <span style="font-size:11px;color:var(--cyan);font-weight:700" id="syncBadge">● Local</span>
+        <span style="font-size:11px;color:var(--cyan);font-weight:800" id="syncBadge">● Local</span>
       </div>
 
       <div class="inputs no-print">
         <input id="custIn" list="custList" placeholder="ग्राहक नाम" data-act="custInput" />
         <datalist id="custList"></datalist>
-        <select id="modeIn">
+        <select id="modeIn" data-act="modeIn">
           <option value="Cash">Cash</option>
           <option value="UPI">UPI / PhonePe</option>
           <option value="Khata">Khata (उधार)</option>
@@ -386,15 +533,9 @@ html[data-theme="light"] .toggle-row{background:rgba(255,255,255,.65)}
 
       <div class="totals">
         <div class="trow"><span>उप-योग</span><b id="subTotal">₹0</b></div>
-        <div class="trow">
-          <span>छूट (Discount)</span>
-          <input id="discIn" type="number" min="0" step="1" placeholder="0" data-act="discInput" style="max-width:110px;text-align:right" />
-        </div>
+        <div class="trow"><span>छूट (Discount)</span><input id="discIn" type="number" min="0" step="1" placeholder="0" data-act="discInput" /></div>
         <div class="trow"><span>नेट बिल</span><b id="netTotal">₹0</b></div>
-        <div class="trow">
-          <span>प्राप्त राशि (Paid)</span>
-          <input id="paidIn" type="number" min="0" step="1" placeholder="0" data-act="paidInput" style="max-width:110px;text-align:right" />
-        </div>
+        <div class="trow"><span>प्राप्त राशि (Paid)</span><input id="paidIn" type="number" min="0" step="1" placeholder="0" data-act="paidInput" /></div>
       </div>
 
       <div class="total-bar">
@@ -403,14 +544,13 @@ html[data-theme="light"] .toggle-row{background:rgba(255,255,255,.65)}
       </div>
       <div id="changeBox"></div>
 
-      <div class="controls no-print" style="margin-top:11px">
-        <button class="btn emerald" style="flex:1" data-act="checkout">💾 Save &amp; Print</button>
+      <div class="controls no-print" style="margin-top:12px">
+        <button class="btn emerald" style="flex:1" data-act="checkout">💾 Save &amp; Print Bill</button>
         <button class="btn rose" data-act="clearDraft">✕ Clear</button>
       </div>
     </section>
   </main>
 
-  <!-- tabs -->
   <div class="tabbar no-print" id="tabbar">
     <button data-tab="khata" class="active">📒 खाता</button>
     <button data-tab="reports">📊 रिपोर्ट</button>
@@ -419,15 +559,15 @@ html[data-theme="light"] .toggle-row{background:rgba(255,255,255,.65)}
     <button data-tab="settings">⚙ सेटिंग</button>
   </div>
 
-  <section class="glass pad tabpane active" data-pane="khata">
+  <section class="card pad tabpane active" data-pane="khata">
     <div class="sec-head"><h2>📒 खाता बही (Khata Ledger)</h2></div>
     <div id="khataList"></div>
   </section>
 
-  <section class="glass pad tabpane" data-pane="reports">
+  <section class="card pad tabpane" data-pane="reports">
     <div class="sec-head">
       <h2>📊 टाइम-वाइज़ रिपोर्ट</h2>
-      <select id="repRange" data-act="repRange" style="max-width:150px">
+      <select id="repRange" data-act="repRange" style="max-width:160px">
         <option value="day">आज (Day)</option>
         <option value="week">इस हफ़्ते (Week)</option>
         <option value="month">इस महीने (Month)</option>
@@ -437,29 +577,29 @@ html[data-theme="light"] .toggle-row{background:rgba(255,255,255,.65)}
     <div id="reportBox"></div>
   </section>
 
-  <section class="glass pad tabpane" data-pane="history">
+  <section class="card pad tabpane" data-pane="history">
     <div class="sec-head">
       <h2>🕘 सभी बिल</h2>
-      <input id="searchHist" placeholder="खोजें..." data-act="searchHist" style="max-width:160px" />
+      <input id="searchHist" placeholder="खोजें..." data-act="searchHist" style="max-width:170px" />
     </div>
     <div id="histList"></div>
   </section>
 
-  <section class="glass pad tabpane" data-pane="employees">
+  <section class="card pad tabpane" data-pane="employees">
     <div class="sec-head"><h2>👥 कर्मचारी (Employees)</h2></div>
     <div class="inputs">
       <input id="empName" placeholder="कर्मचारी का नाम" />
       <input id="empPass" type="password" placeholder="पासवर्ड" />
       <input id="empPin" type="password" maxlength="4" placeholder="4-अंकीय PIN" />
-      <button class="btn emerald" data-act="addEmp">+ Add Employee</button>
+      <button class="btn blue" data-act="addEmp">+ Add Employee</button>
     </div>
     <div id="empList"></div>
   </section>
 
-  <section class="glass pad tabpane" data-pane="settings">
+  <section class="card pad tabpane" data-pane="settings">
     <div class="sec-head"><h2>⚙ सेटिंग</h2></div>
 
-    <h3 style="font-size:13px;margin:6px 0 9px;color:var(--cyan)">🏪 दुकान की जानकारी</h3>
+    <h3 style="font-size:13px;margin:8px 0 10px;color:var(--blue-2)">🏪 दुकान की जानकारी</h3>
     <div class="inputs">
       <input id="setShop" placeholder="दुकान का नाम" />
       <input id="setOwner" placeholder="मालिक" />
@@ -467,13 +607,13 @@ html[data-theme="light"] .toggle-row{background:rgba(255,255,255,.65)}
       <input id="setAddr" placeholder="पता" />
       <input id="setGstin" placeholder="GSTIN" />
       <input id="setFooter" placeholder="बिल फुटर नोट" />
-      <button class="btn emerald" data-act="saveShop">✔ Save</button>
+      <button class="btn blue" data-act="saveShop">✔ Save</button>
     </div>
 
-    <h3 style="font-size:13px;margin:16px 0 9px;color:var(--cyan)">👁 बिल पर क्या दिखाएँ</h3>
+    <h3 style="font-size:13px;margin:18px 0 10px;color:var(--blue-2)">👁 बिल पर क्या दिखाएँ</h3>
     <div id="showToggles"></div>
 
-    <h3 style="font-size:13px;margin:16px 0 9px;color:var(--cyan)">🖨 प्रिंटर प्रोफ़ाइल</h3>
+    <h3 style="font-size:13px;margin:18px 0 10px;color:var(--blue-2)">🖨 प्रिंटर प्रोफ़ाइल</h3>
     <div class="inputs">
       <select id="printerType" data-act="printerType">
         <option value="a4">A4 (HP 1005 लेज़र)</option>
@@ -488,7 +628,16 @@ html[data-theme="light"] .toggle-row{background:rgba(255,255,255,.65)}
       </select>
     </div>
 
-    <h3 style="font-size:13px;margin:16px 0 9px;color:var(--cyan)">📦 बारकोड / लेबल</h3>
+    <h3 style="font-size:13px;margin:18px 0 10px;color:var(--blue-2)">📷 स्कैनर कनेक्टिविटी</h3>
+    <div class="inputs">
+      <select id="scanType" data-act="scanType">
+        <option value="hid">HID / Keyboard-Wedge (सबसे आसान)</option>
+        <option value="serial">Serial / USB (Web Serial)</option>
+        <option value="none">कोई स्कैनर नहीं</option>
+      </select>
+    </div>
+
+    <h3 style="font-size:13px;margin:18px 0 10px;color:var(--blue-2)">🏷 बारकोड / लेबल प्रिंट</h3>
     <div class="inputs">
       <select id="labelProduct" data-act="labelProduct"></select>
       <input id="labelCopies" type="number" min="1" max="100" value="1" placeholder="कॉपी" />
@@ -496,30 +645,29 @@ html[data-theme="light"] .toggle-row{background:rgba(255,255,255,.65)}
       <button class="btn gold" data-act="printLabel">🖨 Print Labels</button>
     </div>
 
-    <h3 style="font-size:13px;margin:16px 0 9px;color:var(--cyan)">☁ Google Drive / Relay</h3>
+    <h3 style="font-size:13px;margin:18px 0 10px;color:var(--blue-2)">☁ Google Drive / Relay</h3>
     <div class="inputs">
       <input id="setRelay" placeholder="Apps Script Web App URL" style="grid-column:span 2" />
       <button class="btn" data-act="exportDay">📤 Export Today</button>
     </div>
 
-    <h3 style="font-size:13px;margin:16px 0 9px;color:var(--cyan)">💾 बैकअप</h3>
+    <h3 style="font-size:13px;margin:18px 0 10px;color:var(--blue-2)">💾 बैकअप</h3>
     <div class="inputs">
       <button class="btn" data-act="backup">⬇ Download Backup (JSON)</button>
       <button class="btn rose" data-act="resetAll">⚠ Reset All Data</button>
     </div>
   </section>
 
-  <footer style="text-align:center;color:var(--muted);font-size:11px;padding:14px 0 4px">
+  <footer style="text-align:center;color:var(--muted);font-size:11.5px;padding:16px 0 4px">
     © <span id="year"></span> <span id="footShop">—</span> • Data आपके ब्राउज़र में सुरक्षित है
   </footer>
 </div>
 
-<!-- ===================== MODAL ===================== -->
 <div class="modal-backdrop" id="modal">
   <div class="modal">
     <div id="modalBody"></div>
     <div class="modal-actions no-print">
-      <button class="btn" data-act="closeModal">बंद करें</button>
+      <button class="btn ghost" data-act="closeModal">बंद करें</button>
       <button class="btn gold" data-act="printCurrent">🖨 Print</button>
     </div>
   </div>
@@ -530,7 +678,7 @@ html[data-theme="light"] .toggle-row{background:rgba(255,255,255,.65)}
 
 <script>
 /* ============================================================
-   3D POS & Khata — Multi-Tenant v5
+   3D POS & Khata — Multi-Tenant v6 (White-Blue 3D)
    ============================================================ */
 const $  = id => document.getElementById(id);
 const INR = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
@@ -542,10 +690,11 @@ const nowStr = () => new Date().toLocaleString('en-IN', { dateStyle:'medium', ti
 const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 
 /* ---------------- STORE ---------------- */
-const STORE = 'jsc_pos_v5';
+const STORE = 'jsc_pos_v6';
 let store = loadStore();
-let db = null;      // current shop data
-let session = null; // { shopId, role, empId }
+let db = null;
+let session = null;
+let pendingPhoto = null;
 
 function makeDemoShop(){
   const t = Date.now();
@@ -555,7 +704,7 @@ function makeDemoShop(){
     id: 'demo',
     shopName: 'जैयसवाल शॉपिंग सेंटर',
     ownerName: 'संचालक',
-    phone: '',
+    phone: '9876543210',
     address: 'शिवनगर कॉलोनी, बटकाखापा, तहसील हर्रई, जिला छिंदवाड़ा, MP 480224',
     gstin: '',
     password: 'demo',
@@ -572,9 +721,7 @@ function makeDemoShop(){
     khata: {
       'श्याम': {
         due: 800,
-        ledger: [
-          { date: d0, amount: 800, type:'bill', note:'उधार बिल #102' }
-        ]
+        ledger: [ { date: d0, amount: 800, type:'bill', note:'उधार बिल #102' } ]
       }
     },
     bills: [
@@ -583,8 +730,10 @@ function makeDemoShop(){
     ],
     payments: [],
     employees: [],
-    settings: { theme:'dark', lang:'hi', view:'desktop' },
-    printer: { type:'a4', conn:'browser' }
+    settings: { theme:'light', lang:'hi', view:'desktop' },
+    printer: { type:'a4', conn:'browser' },
+    scanner: 'hid',
+    shop: { relay: '' }
   };
 }
 
@@ -616,20 +765,8 @@ const catById = id => CATS.find(c => c.id === id) || CATS[CATS.length-1];
 /* ---------------- LANG ---------------- */
 let LANG = 'hi';
 const TR = {
-  hi: {
-    todaySales:'आज की बिक्री', totalBills:'कुल बिल', khataDue:'बकाया खाता', catCount:'कैटलॉग आइटम',
-    catalog:'कैटलॉग', all:'सभी', addItem:'+ Add', search:'खोजें...',
-    subtotal:'उप-योग', discount:'छूट', netBill:'नेट बिल', paid:'प्राप्त राशि',
-    total:'TOTAL', savePrint:'💾 Save & Print', clear:'✕ Clear',
-    customer:'ग्राहक नाम', billNo:'बिल #', walkin:'Walk-in'
-  },
-  en: {
-    todaySales:'TODAY SALES', totalBills:'TOTAL BILLS', khataDue:'KHATA DUE', catCount:'CATALOG ITEMS',
-    catalog:'CATALOG', all:'All', addItem:'+ Add', search:'Search...',
-    subtotal:'Subtotal', discount:'Discount', netBill:'Net Bill', paid:'Paid',
-    total:'TOTAL', savePrint:'💾 Save & Print', clear:'✕ Clear',
-    customer:'Customer Name', billNo:'Bill #', walkin:'Walk-in'
-  }
+  hi: { todaySales:'आज की बिक्री', totalBills:'कुल बिल', khataDue:'बकाया खाता', catCount:'कैटलॉग आइटम', catalog:'कैटलॉग', all:'सभी' },
+  en: { todaySales:'TODAY SALES', totalBills:'TOTAL BILLS', khataDue:'KHATA DUE', catCount:'CATALOG ITEMS', catalog:'CATALOG', all:'All' }
 };
 const t = k => (TR[LANG] && TR[LANG][k]) || TR.hi[k] || k;
 
@@ -648,9 +785,7 @@ function toast(msg, kind='ok'){
 function refreshShopSelect(){
   const sel = $('loginShop');
   const entries = Object.values(store.users);
-  sel.innerHTML = entries.map(u =>
-    `<option value="${esc(u.id)}">${esc(u.shopName)}</option>`
-  ).join('');
+  sel.innerHTML = entries.map(u => `<option value="${esc(u.id)}">${esc(u.shopName)}</option>`).join('');
   if (!entries.length) sel.innerHTML = '<option value="">— कोई दुकान नहीं —</option>';
 }
 
@@ -662,17 +797,14 @@ function refreshEmpSelect(){
     sel.innerHTML = '<option value="">— कोई कर्मचारी नहीं —</option>';
     return;
   }
-  sel.innerHTML = shop.employees.map(e =>
-    `<option value="${esc(e.id)}">${esc(e.name)}</option>`
-  ).join('');
+  sel.innerHTML = shop.employees.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('');
 }
 
 function switchAuthTab(tab){
   document.querySelectorAll('[data-atab]').forEach(b => b.classList.toggle('active', b.dataset.atab === tab));
   $('loginPane').classList.toggle('hidden', tab !== 'login');
   $('registerPane').classList.toggle('hidden', tab !== 'register');
-  $('loginMsg').textContent = '';
-  $('regMsg').textContent = '';
+  $('loginMsg').textContent = ''; $('regMsg').textContent = '';
 }
 
 function doLogin(){
@@ -681,11 +813,9 @@ function doLogin(){
   const cred = $('loginCred').value.trim();
   const msg = $('loginMsg');
   msg.textContent = '';
-
   const shop = store.users[sid];
   if (!shop){ msg.textContent = 'दुकान नहीं मिली'; return; }
   if (!cred){ msg.textContent = 'पासवर्ड / PIN डालें'; return; }
-
   let emp = null;
   if (role === 'employee'){
     const eid = $('loginEmp').value;
@@ -695,16 +825,13 @@ function doLogin(){
   } else {
     if (cred !== shop.password && cred !== shop.pin){ msg.textContent = 'गलत पासवर्ड / PIN'; return; }
   }
-
   session = { shopId: sid, role, empId: emp ? emp.id : null };
-  store.session = session;
-  saveStore();
+  store.session = session; saveStore();
   enterApp();
 }
 
 function doRegister(){
-  const msg = $('regMsg');
-  msg.textContent = '';
+  const msg = $('regMsg'); msg.textContent = '';
   const name = $('regShop').value.trim();
   const owner = $('regOwner').value.trim();
   const phone = $('regPhone').value.trim();
@@ -712,39 +839,25 @@ function doRegister(){
   const gstin = $('regGstin').value.trim();
   const pass = $('regPass').value.trim();
   const pin = $('regPin').value.trim();
-
   if (!name){ msg.textContent = 'दुकान का नाम ज़रूरी है'; return; }
   if (pass.length < 4){ msg.textContent = 'पासवर्ड कम से कम 4 अक्षर'; return; }
   if (!/^\d{4}$/.test(pin)){ msg.textContent = 'PIN ठीक 4 अंकों का हो'; return; }
-
-  // duplicate name check
   const dup = Object.values(store.users).find(u => u.shopName.toLowerCase() === name.toLowerCase());
   if (dup){ msg.textContent = 'यह नाम पहले से रजिस्टर्ड है'; return; }
-
   const id = uid('shop_');
   store.users[id] = {
-    id,
-    shopName: name,
-    ownerName: owner || 'संचालक',
-    phone, address: addr, gstin,
-    password: pass, pin,
+    id, shopName: name, ownerName: owner || 'संचालक',
+    phone, address: addr, gstin, password: pass, pin,
     showOnBill: { name:true, addr:true, phone:true, gstin:!!gstin, footer:true, billNo:true, date:true, customer:true, mode:true },
     footer: 'धन्यवाद! पुनः पधारें 🙏',
-    billNo: 101,
-    catalog: [],
-    khata: {},
-    bills: [],
-    payments: [],
-    employees: [],
-    settings: { theme:'dark', lang:'hi', view:'desktop' },
-    printer: { type:'a4', conn:'browser' }
+    billNo: 101, catalog: [], khata: {}, bills: [], payments: [], employees: [],
+    settings: { theme:'light', lang:'hi', view:'desktop' },
+    printer: { type:'a4', conn:'browser' }, scanner: 'hid',
+    shop: { relay: '' }
   };
   saveStore();
-
-  // auto login
   session = { shopId: id, role:'owner', empId:null };
-  store.session = session;
-  saveStore();
+  store.session = session; saveStore();
   toast('रजिस्ट्रेशन सफल! 🎉');
   enterApp();
 }
@@ -753,52 +866,42 @@ function doDemo(){
   const sid = 'demo';
   if (!store.users[sid]) store.users[sid] = makeDemoShop();
   session = { shopId: sid, role:'owner', empId:null };
-  store.session = session;
-  saveStore();
+  store.session = session; saveStore();
   enterApp();
 }
 
 function doLogout(){
-  session = null;
-  store.session = null;
-  saveStore();
+  session = null; store.session = null; saveStore();
   $('app').classList.add('hidden');
   $('auth').classList.remove('hidden');
   $('loginCred').value = '';
-  refreshShopSelect();
-  refreshEmpSelect();
+  refreshShopSelect(); refreshEmpSelect();
 }
 
 function enterApp(){
   $('auth').classList.add('hidden');
   $('app').classList.remove('hidden');
   db = store.users[session.shopId];
-  if (!db) { doLogout(); return; }
-
+  if (!db){ doLogout(); return; }
   LANG = db.settings.lang || 'hi';
-  document.documentElement.dataset.theme = db.settings.theme || 'dark';
-  $('themeBtn').textContent = (db.settings.theme === 'light') ? '🌙 Dark' : '☀ Light';
+  document.documentElement.dataset.theme = db.settings.theme || 'light';
+  $('themeBtn').textContent = (db.settings.theme === 'dark') ? '☀ Light' : '🌙 Dark';
   $('langBtn').textContent = LANG === 'hi' ? 'English' : 'हिंदी';
-
   applyView(db.settings.view || 'desktop');
   applyRoleUI();
   syncSettingsInputs();
   renderAll();
+  applyLangUI();
 }
 
-/* role based UI */
 function applyRoleUI(){
   const isEmp = session.role === 'employee';
-  // hide settings & employees tabs for employee
   document.querySelectorAll('[data-tab="settings"],[data-tab="employees"]').forEach(b => {
     b.style.display = isEmp ? 'none' : '';
   });
-  // hide save shop button etc.
   if (isEmp){
     const active = document.querySelector('.tabpane.active');
-    if (active && ['settings','employees'].includes(active.dataset.pane)){
-      switchTab('khata');
-    }
+    if (active && ['settings','employees'].includes(active.dataset.pane)) switchTab('khata');
   }
 }
 
@@ -813,17 +916,13 @@ function applyView(v){
   });
 }
 
-function setView(v){
-  db.settings.view = v;
-  saveStore();
-  applyView(v);
-}
+function setView(v){ db.settings.view = v; saveStore(); applyView(v); }
 
 function toggleTheme(){
-  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
   document.documentElement.dataset.theme = next;
   db.settings.theme = next;
-  $('themeBtn').textContent = next === 'light' ? '🌙 Dark' : '☀ Light';
+  $('themeBtn').textContent = next === 'dark' ? '☀ Light' : '🌙 Dark';
   saveStore();
 }
 
@@ -840,6 +939,7 @@ function applyLangUI(){
   $('kBillsL').textContent = t('totalBills');
   $('kKhataL').textContent = t('khataDue');
   $('kCatL').textContent   = t('catCount');
+  $('catTitle').textContent = t('catalog');
 }
 
 /* ============================================================
@@ -856,7 +956,7 @@ function switchTab(name){
 }
 
 /* ============================================================
-   CATALOG
+   CATALOG (with photos)
    ============================================================ */
 let activeCat = 'All';
 
@@ -871,7 +971,7 @@ function renderChips(){
 function renderCatalog(){
   renderChips();
   const q = ($('searchCat').value || '').toLowerCase();
-  const list = db.catalog.filter(c => {
+  const list = (db.catalog || []).filter(c => {
     const okCat = activeCat === 'All' || c.cat === activeCat;
     const okQ = !q || c.name.toLowerCase().includes(q) || c.sku.toLowerCase().includes(q);
     return okCat && okQ;
@@ -879,14 +979,37 @@ function renderCatalog(){
 
   $('catalogTiles').innerHTML = list.length ? list.map(c => {
     const cat = catById(c.cat);
+    const pic = c.photo
+      ? `<img src="${c.photo}" class="photo" alt="">`
+      : `<div class="ico">${cat.icon}</div>`;
     return `<button class="tile" data-add="${esc(c.id)}">
       <button class="del" data-del="${esc(c.id)}" title="हटाएँ">×</button>
-      <div class="ico">${cat.icon}</div>
+      ${pic}
       <div class="sku">${esc(c.sku)}</div>
       <div class="name">${esc(c.name)}</div>
       <div class="price">${money(c.price)}</div>
     </button>`;
   }).join('') : '<div class="empty">कोई आइटम नहीं मिला</div>';
+}
+
+/* photo compress */
+function compressImage(file, maxSize = 200){
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.7));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
 }
 
 function addCatalog(){
@@ -895,17 +1018,22 @@ function addCatalog(){
   if (!name) return toast('आइटम का नाम लिखें', 'warn');
   if (price <= 0) return toast('सही रेट डालें', 'warn');
 
-  const sku = $('skuIn').value.trim() || ('JSC-' + String(db.catalog.length + 1).padStart(2, '0'));
+  const sku = $('skuIn').value.trim() || ('JSC-' + String((db.catalog || []).length + 1).padStart(2, '0'));
   const cat = $('catIn').value || 'c_other';
-  db.catalog.push({ id: uid('p_'), sku, name, cat, price });
+
+  if (!db.catalog) db.catalog = [];
+  db.catalog.push({ id: uid('p_'), sku, name, cat, price, photo: pendingPhoto });
 
   $('skuIn').value = $('nameIn').value = $('priceIn').value = '';
+  $('photoIn').value = '';
+  pendingPhoto = null;
+  $('photoPreview').innerHTML = '📷';
   saveStore(); renderAll();
   toast('“' + name + '” जुड़ गया ✔');
 }
 
 function removeCatalog(id){
-  const it = db.catalog.find(c => c.id === id);
+  const it = (db.catalog || []).find(c => c.id === id);
   if (!it) return;
   if (!confirm(`“${it.name}” हटाना है?`)) return;
   db.catalog = db.catalog.filter(c => c.id !== id);
@@ -917,15 +1045,12 @@ function removeCatalog(id){
    DRAFT / SLIP
    ============================================================ */
 function addDraft(id){
-  const c = db.catalog.find(x => x.id === id);
+  const c = (db.catalog || []).find(x => x.id === id);
   if (!c) return;
-  const f = db.draft ? null : null;
-  const existing = (db.draft || []).find(x => x.id === id);
+  if (!db.draft) db.draft = [];
+  const existing = db.draft.find(x => x.id === id);
   if (existing) existing.qty += 1;
-  else {
-    if (!db.draft) db.draft = [];
-    db.draft.push({ id: c.id, name: c.name, rate: c.price, qty: 1 });
-  }
+  else db.draft.push({ id: c.id, name: c.name, rate: c.price, qty: 1 });
   saveStore(); renderAll();
 }
 
@@ -982,18 +1107,12 @@ function renderSlip(){
   $('netTotal').textContent = money(net);
   $('slipTotal').textContent = money(net);
 
-  // change / due
   const cb = $('changeBox');
-  if (net <= 0) { cb.innerHTML = ''; }
-  else if (paid > net){
-    cb.innerHTML = `<div class="change-box"><span>वापसी (Change)</span><span>${money(paid - net)}</span></div>`;
-  } else if (paid < net){
-    cb.innerHTML = `<div class="change-box due"><span>उधार (Due)</span><span>${money(net - paid)}</span></div>`;
-  } else {
-    cb.innerHTML = '';
-  }
+  if (net <= 0) cb.innerHTML = '';
+  else if (paid > net) cb.innerHTML = `<div class="change-box"><span>वापसी (Change)</span><span>${money(paid - net)}</span></div>`;
+  else if (paid < net) cb.innerHTML = `<div class="change-box due"><span>उधार (Due)</span><span>${money(net - paid)}</span></div>`;
+  else cb.innerHTML = '';
 
-  // khata status
   renderKhataStatus();
 }
 
@@ -1001,20 +1120,13 @@ function renderKhataStatus(){
   const el = $('khataStatus');
   const mode = $('modeIn').value;
   const cust = $('custIn').value.trim();
-  if (mode !== 'Khata' && !(cust && db.khata && db.khata[cust])){
-    el.innerHTML = '';
-    return;
-  }
-  if (mode === 'Khata'){
-    if (!cust){
-      el.innerHTML = `<div class="khata-status new">⊕ नया खाता बनेगा (नाम डालें)</div>`;
-    } else if (db.khata && db.khata[cust]){
-      el.innerHTML = `<div class="khata-status old">✓ पुराना खाता — बकाया ${money(db.khata[cust].due)}</div>`;
-    } else {
-      el.innerHTML = `<div class="khata-status new">⊕ नया खाता बनेगा — ${esc(cust)}</div>`;
-    }
+  if (mode !== 'Khata'){ el.innerHTML = ''; return; }
+  if (!cust){
+    el.innerHTML = `<div class="khata-status new">⊕ नया खाता बनेगा (नाम डालें)</div>`;
+  } else if (db.khata && db.khata[cust]){
+    el.innerHTML = `<div class="khata-status old">✓ पुराना खाता — बकाया ${money(db.khata[cust].due)}</div>`;
   } else {
-    el.innerHTML = '';
+    el.innerHTML = `<div class="khata-status new">⊕ नया खाता बनेगा — ${esc(cust)}</div>`;
   }
 }
 
@@ -1032,9 +1144,7 @@ function checkout(){
   const change = Math.max(0, paid - net);
   const due = Math.max(0, net - paid);
 
-  if (due > 0 && customer === 'Walk-in'){
-    return toast('उधार के लिए ग्राहक नाम ज़रूरी', 'err');
-  }
+  if (due > 0 && customer === 'Walk-in') return toast('उधार के लिए ग्राहक नाम ज़रूरी', 'err');
 
   const bill = {
     no: db.billNo++,
@@ -1043,8 +1153,7 @@ function checkout(){
     customer, mode,
     items: db.draft.map(x => ({ name:x.name, qty:x.qty, rate:x.rate })),
     subtotal: sub, discount: disc, total: net,
-    paid: actualPaid, change, due,
-    synced: false
+    paid: actualPaid, change, due, synced: false
   };
 
   if (due > 0){
@@ -1055,14 +1164,11 @@ function checkout(){
 
   db.bills.unshift(bill);
   db.draft = [];
-  $('custIn').value = '';
-  $('discIn').value = '';
-  $('paidIn').value = '';
+  $('custIn').value = ''; $('discIn').value = ''; $('paidIn').value = '';
   saveStore(); renderAll();
   showReceipt(bill);
   toast('बिल #' + bill.no + ' सेव ✔');
 
-  // relay
   if (db.shop && db.shop.relay){
     fetch(db.shop.relay, {
       method:'POST', mode:'no-cors',
@@ -1082,7 +1188,6 @@ function renderKhata(){
     return 0;
   }
   const sum = entries.reduce((s, [, v]) => s + Number(v.due || 0), 0);
-
   $('khataList').innerHTML = entries
     .sort((a,b) => Number(b[1].due) - Number(a[1].due))
     .map(([name, k]) => {
@@ -1135,7 +1240,6 @@ function renderHistory(){
   const list = (db.bills || []).filter(b =>
     !q || String(b.no).includes(q) || String(b.customer).toLowerCase().includes(q)
   ).slice(0, 60);
-
   $('histList').innerHTML = list.length ? list.map(b => `
     <div class="row-card">
       <div>
@@ -1144,7 +1248,7 @@ function renderHistory(){
         <span class="badge ${String(b.mode).toLowerCase()}">${esc(b.mode)}</span>
       </div>
       <div style="display:flex;align-items:center;gap:8px">
-        <strong style="color:var(--gold)">${money(b.total)}</strong>
+        <strong style="color:var(--blue-2)">${money(b.total)}</strong>
         <button class="btn sm" data-bill="${b.no}">🧾</button>
       </div>
     </div>`).join('')
@@ -1155,21 +1259,14 @@ function renderHistory(){
    REPORTS
    ============================================================ */
 function inRange(ts, range){
-  const d = new Date(ts);
-  const now = new Date();
-  if (range === 'day'){
-    return d.toDateString() === now.toDateString();
-  }
+  const d = new Date(ts); const now = new Date();
+  if (range === 'day') return d.toDateString() === now.toDateString();
   if (range === 'week'){
     const start = new Date(now); start.setDate(now.getDate() - 6); start.setHours(0,0,0,0);
     return d >= start;
   }
-  if (range === 'month'){
-    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-  }
-  if (range === 'year'){
-    return d.getFullYear() === now.getFullYear();
-  }
+  if (range === 'month') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  if (range === 'year') return d.getFullYear() === now.getFullYear();
   return true;
 }
 
@@ -1180,23 +1277,20 @@ function renderReport(){
   const cash = bills.reduce((s, b) => s + Number(b.paid || 0), 0);
   const due = bills.reduce((s, b) => s + Number(b.due || 0), 0);
   const disc = bills.reduce((s, b) => s + Number(b.discount || 0), 0);
-  const count = bills.length;
-
   const label = { day:'आज', week:'इस हफ़्ते', month:'इस महीने', year:'इस साल' }[range];
-
   $('reportBox').innerHTML = `
-    <div class="kpis" style="margin-bottom:12px">
-      <div class="glass kpi"><small>${label} की बिक्री</small><strong>${money(total)}</strong></div>
-      <div class="glass kpi"><small>बिल संख्या</small><strong>${count}</strong></div>
-      <div class="glass kpi"><small>प्राप्त राशि</small><strong>${money(cash)}</strong></div>
-      <div class="glass kpi"><small>उधार</small><strong>${money(due)}</strong></div>
+    <div class="rep-grid">
+      <div class="rep-card"><small>${label} की बिक्री</small><strong>${money(total)}</strong></div>
+      <div class="rep-card"><small>बिल संख्या</small><strong>${bills.length}</strong></div>
+      <div class="rep-card"><small>प्राप्त राशि</small><strong>${money(cash)}</strong></div>
+      <div class="rep-card"><small>उधार</small><strong>${money(due)}</strong></div>
+      <div class="rep-card"><small>कुल छूट</small><strong>${money(disc)}</strong></div>
     </div>
-    <div class="row-card"><span>कुल छूट (Discount)</span><strong>${money(disc)}</strong></div>
-    <h3 style="font-size:13px;margin:14px 0 8px;color:var(--cyan)">बिल लिस्ट</h3>
+    <h3 style="font-size:13px;margin:14px 0 9px;color:var(--blue-2)">बिल लिस्ट</h3>
     ${bills.length ? bills.map(b => `
       <div class="row-card">
         <div><strong>#${b.no} • ${esc(b.customer)}</strong><br><small>${esc(b.date)} • ${esc(b.mode)}</small></div>
-        <strong style="color:var(--gold)">${money(b.total)}</strong>
+        <strong style="color:var(--blue-2)">${money(b.total)}</strong>
       </div>`).join('') : '<div class="empty">इस अवधि में कोई बिल नहीं</div>'}
   `;
 }
@@ -1224,7 +1318,7 @@ function addEmp(){
   if (!name) return toast('कर्मचारी का नाम डालें', 'warn');
   if (pass.length < 4) return toast('पासवर्ड कम से कम 4 अक्षर', 'warn');
   if (!/^\d{4}$/.test(pin)) return toast('PIN 4 अंकों का हो', 'warn');
-
+  if (!db.employees) db.employees = [];
   db.employees.push({ id: uid('e_'), name, password: pass, pin });
   $('empName').value = $('empPass').value = $('empPin').value = '';
   saveStore(); renderEmployees();
@@ -1233,7 +1327,7 @@ function addEmp(){
 
 function delEmp(id){
   if (!confirm('कर्मचारी हटाएँ?')) return;
-  db.employees = db.employees.filter(e => e.id !== id);
+  db.employees = (db.employees || []).filter(e => e.id !== id);
   saveStore(); renderEmployees();
   toast('हटा दिया गया', 'warn');
 }
@@ -1250,10 +1344,9 @@ function syncSettingsInputs(){
   $('setGstin').value = db.gstin || '';
   $('setFooter').value = db.footer || '';
   $('setRelay').value = (db.shop && db.shop.relay) || '';
-  $('printerType').value = db.printer?.type || 'a4';
-  $('printerConn').value = db.printer?.conn || 'browser';
-
-  // populate category select
+  $('printerType').value = (db.printer && db.printer.type) || 'a4';
+  $('printerConn').value = (db.printer && db.printer.conn) || 'browser';
+  $('scanType').value = db.scanner || 'hid';
   $('catIn').innerHTML = CATS.map(c => `<option value="${c.id}">${c.icon} ${esc(c.name)}</option>`).join('');
 }
 
@@ -1272,15 +1365,9 @@ function saveShop(){
 
 function renderShowToggles(){
   const fields = [
-    ['name','दुकान का नाम'],
-    ['addr','पता'],
-    ['phone','फ़ोन'],
-    ['gstin','GSTIN'],
-    ['footer','फुटर नोट'],
-    ['billNo','बिल नंबर'],
-    ['date','दिनांक'],
-    ['customer','ग्राहक नाम'],
-    ['mode','भुगतान मोड']
+    ['name','दुकान का नाम'], ['addr','पता'], ['phone','फ़ोन'], ['gstin','GSTIN'],
+    ['footer','फुटर नोट'], ['billNo','बिल नंबर'], ['date','दिनांक'],
+    ['customer','ग्राहक नाम'], ['mode','भुगतान मोड']
   ];
   $('showToggles').innerHTML = fields.map(([k, label]) => `
     <div class="toggle-row">
@@ -1290,7 +1377,7 @@ function renderShowToggles(){
 }
 
 function renderLabelProductOptions(){
-  $('labelProduct').innerHTML = db.catalog.length
+  $('labelProduct').innerHTML = (db.catalog || []).length
     ? db.catalog.map(c => `<option value="${esc(c.id)}">${esc(c.sku)} — ${esc(c.name)}</option>`).join('')
     : '<option value="">कोई आइटम नहीं</option>';
 }
@@ -1320,8 +1407,7 @@ const C128 = [
 ];
 
 function code128(text){
-  // Code128B
-  let vals = [104]; // Start B
+  let vals = [104];
   for (const ch of String(text)){
     const v = ch.charCodeAt(0) - 32;
     if (v < 0 || v > 94) continue;
@@ -1330,7 +1416,7 @@ function code128(text){
   let sum = 104;
   for (let i = 1; i < vals.length; i++) sum += vals[i] * i;
   vals.push(sum % 103);
-  vals.push(106); // stop
+  vals.push(106);
   return vals.map(v => C128[v]).join('');
 }
 
@@ -1347,9 +1433,7 @@ function barcodeSVG(text, opts = {}){
       const w = (j - i) * modW;
       rects += `<rect x="${x}" y="0" width="${w}" height="${h}" fill="#000"/>`;
       x += w; i = j;
-    } else {
-      x += modW; i++;
-    }
+    } else { x += modW; i++; }
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${x}" height="${h}" viewBox="0 0 ${x} ${h}">${rects}</svg>`;
 }
@@ -1382,7 +1466,6 @@ function receiptHTML(bill){
       <td class="r">${money(it.rate)}</td>
       <td class="r">${money(it.qty * it.rate)}</td>
     </tr>`).join('');
-
   const sub = bill.subtotal ?? items.reduce((s, x) => s + x.qty * x.rate, 0);
 
   return `
@@ -1391,10 +1474,8 @@ function receiptHTML(bill){
       ${show.name !== false ? `<h2>${esc(db.shopName)}</h2>` : ''}
       ${show.addr !== false && db.address ? `<p>${esc(db.address)}</p>` : ''}
       ${(show.phone !== false && db.phone) || (show.gstin && db.gstin)
-        ? `<p>${show.phone !== false && db.phone ? 'मो: ' + esc(db.phone) : ''}${show.gstin && db.gstin ? ' • GSTIN: ' + esc(db.gstin) : ''}</p>`
-        : ''}
+        ? `<p>${show.phone !== false && db.phone ? 'मो: ' + esc(db.phone) : ''}${show.gstin && db.gstin ? ' • GSTIN: ' + esc(db.gstin) : ''}</p>` : ''}
     </div>
-
     <div class="rcpt-bar">
       ${show.billNo !== false ? `<span><b>बिल नं:</b> ${esc(bill.no)}</span>` : '<span></span>'}
       ${show.date !== false ? `<span><b>दिनांक:</b> ${esc(bill.date)}</span>` : ''}
@@ -1403,14 +1484,10 @@ function receiptHTML(bill){
       ${show.customer !== false ? `<span><b>ग्राहक:</b> ${esc(bill.customer)}</span>` : '<span></span>'}
       ${show.mode !== false ? `<span><b>भुगतान:</b> ${esc(bill.mode)}</span>` : ''}
     </div>
-
     <table class="rcpt-tbl">
-      <thead>
-        <tr><th class="c">क्र.</th><th>विवरण</th><th class="c">मात्रा</th><th class="r">दर</th><th class="r">राशि</th></tr>
-      </thead>
+      <thead><tr><th class="c">क्र.</th><th>विवरण</th><th class="c">मात्रा</th><th class="r">दर</th><th class="r">राशि</th></tr></thead>
       <tbody>${rows || '<tr><td colspan="5" class="c">—</td></tr>'}</tbody>
     </table>
-
     <div class="rcpt-tot">
       <div><span>उप-योग</span><span>${money(sub)}</span></div>
       ${bill.discount ? `<div><span>छूट</span><span>− ${money(bill.discount)}</span></div>` : ''}
@@ -1419,7 +1496,6 @@ function receiptHTML(bill){
       ${bill.change ? `<div><span>वापसी</span><span>${money(bill.change)}</span></div>` : ''}
       ${bill.due ? `<div><span>उधार</span><span>${money(bill.due)}</span></div>` : ''}
     </div>
-
     ${show.footer !== false && db.footer ? `<p class="rcpt-note">${esc(db.footer)}</p>` : ''}
     <div class="rcpt-sign"><span>ग्राहक हस्ताक्षर</span><span>संचालक / मुहर</span></div>
   </div>`;
@@ -1431,14 +1507,11 @@ function showReceipt(bill){
   $('modalBody').innerHTML = receiptHTML(bill);
   $('modal').classList.add('open');
 }
-function closeModal(){
-  $('modal').classList.remove('open');
-  currentBill = null;
-}
+function closeModal(){ $('modal').classList.remove('open'); currentBill = null; }
 
 function applyPrintMode(){
   document.body.classList.remove('print-thermal','print-label','print-a4');
-  document.body.classList.add('print-' + (db.printer?.type || 'a4'));
+  document.body.classList.add('print-' + ((db.printer && db.printer.type) || 'a4'));
 }
 
 function printCurrent(){
@@ -1461,7 +1534,6 @@ function exportDay(){
   };
   const relay = (db.shop && db.shop.relay) || '';
   if (!relay){
-    // download as file
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' }));
     a.download = `jsc-day-${payload.date}.json`;
@@ -1489,8 +1561,29 @@ function resetAll(){
   if (!confirm('दोबारा पुष्टि करें — यह वापस नहीं होगा')) return;
   store = { users: {}, session: null };
   store.users['demo'] = makeDemoShop();
-  saveStore();
-  doLogout();
+  saveStore(); doLogout();
+}
+
+/* ============================================================
+   SCANNER (HID keyboard-wedge)
+   ============================================================ */
+let scanMode = false;
+
+function findProductByCode(code){
+  const c = String(code).trim().toLowerCase();
+  return (db.catalog || []).find(p =>
+    p.sku.toLowerCase() === c || p.name.toLowerCase() === c
+  );
+}
+
+function toggleScanMode(){
+  scanMode = !scanMode;
+  const bar = $('scanBar');
+  const btn = $('scanBtn');
+  bar.classList.toggle('on', scanMode);
+  btn.textContent = scanMode ? 'Scanner ON' : 'Scanner OFF';
+  if (scanMode) $('scanIn').focus();
+  toast(scanMode ? '📷 स्कैनर ऑन — बारकोड स्कैन करें' : 'स्कैनर ऑफ');
 }
 
 /* ============================================================
@@ -1499,24 +1592,20 @@ function resetAll(){
 function renderAll(){
   if (!db) return;
 
-  /* header */
   $('shopNameUi').textContent = db.shopName || '—';
   $('shopMetaUi').textContent = [db.address, db.phone].filter(Boolean).join(' • ') || '—';
   $('footShop').textContent = db.shopName || '';
   $('syncBadge').textContent = (db.shop && db.shop.relay) ? '● Relay' : '● Local';
   $('billNo').textContent = db.billNo;
 
-  /* customer datalist */
   const custs = new Set();
   Object.keys(db.khata || {}).forEach(c => custs.add(c));
   (db.bills || []).forEach(b => { if (b.customer && b.customer !== 'Walk-in') custs.add(b.customer); });
   $('custList').innerHTML = [...custs].map(c => `<option value="${esc(c)}"></option>`).join('');
 
-  /* catalog + slip */
   renderCatalog();
   renderSlip();
 
-  /* KPIs */
   const today = todayKey();
   const todaySales = (db.bills || [])
     .filter(b => b.ts && new Date(b.ts).toDateString() === today)
@@ -1528,15 +1617,12 @@ function renderAll(){
   $('kKhata').textContent = money(khataSum);
   $('kCat').textContent = (db.catalog || []).length;
 
-  /* active tab content */
   const activeTab = document.querySelector('.tabpane.active')?.dataset.pane || 'khata';
   if (activeTab === 'khata') renderKhata();
   if (activeTab === 'reports') renderReport();
   if (activeTab === 'history') renderHistory();
   if (activeTab === 'employees') renderEmployees();
-  if (activeTab === 'settings') {
-    syncSettingsInputs(); renderShowToggles(); renderLabelProductOptions();
-  }
+  if (activeTab === 'settings'){ syncSettingsInputs(); renderShowToggles(); renderLabelProductOptions(); }
 }
 
 /* ============================================================
@@ -1546,76 +1632,61 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-act],[data-atab],[data-view],[data-tab],[data-cat],[data-add],[data-del],[data-step],[data-remove],[data-settle],[data-toggle-ledger],[data-bill],[data-del-emp],[data-toggle-bill]');
   if (!el) return;
 
-  /* auth tabs */
-  if (el.dataset.atab) { switchAuthTab(el.dataset.atab); return; }
-  if (el.id === 'loginBtn' || el.dataset.act === 'login') { doLogin(); return; }
-  if (el.id === 'registerBtn') { doRegister(); return; }
-  if (el.id === 'demoBtn') { doDemo(); return; }
-
-  /* app header */
-  if (el.dataset.view) { setView(el.dataset.view); return; }
-  if (el.dataset.act === 'theme') { toggleTheme(); return; }
-  if (el.dataset.act === 'lang') { toggleLang(); return; }
-  if (el.dataset.act === 'logout') { doLogout(); return; }
-
-  /* tabs */
-  if (el.dataset.tab) { switchTab(el.dataset.tab); return; }
-
-  /* catalog */
-  if (el.dataset.cat) { activeCat = el.dataset.cat; renderCatalog(); return; }
-  if (el.dataset.del) { removeCatalog(el.dataset.del); return; }
-  if (el.dataset.add) { addDraft(el.dataset.add); return; }
-  if (el.dataset.act === 'addCatalog') { addCatalog(); return; }
-
-  /* slip */
-  if (el.dataset.step !== undefined) { stepQty(Number(el.dataset.i), Number(el.dataset.step)); return; }
-  if (el.dataset.remove !== undefined) { removeDraft(Number(el.dataset.remove)); return; }
-  if (el.dataset.act === 'checkout') { checkout(); return; }
-  if (el.dataset.act === 'clearDraft') { clearDraft(); return; }
-
-  /* khata */
-  if (el.dataset.toggleLedger) {
+  if (el.dataset.atab){ switchAuthTab(el.dataset.atab); return; }
+  if (el.id === 'loginBtn'){ doLogin(); return; }
+  if (el.id === 'registerBtn'){ doRegister(); return; }
+  if (el.id === 'demoBtn'){ doDemo(); return; }
+  if (el.dataset.view){ setView(el.dataset.view); return; }
+  if (el.dataset.act === 'theme'){ toggleTheme(); return; }
+  if (el.dataset.act === 'lang'){ toggleLang(); return; }
+  if (el.dataset.act === 'logout'){ doLogout(); return; }
+  if (el.dataset.tab){ switchTab(el.dataset.tab); return; }
+  if (el.dataset.cat){ activeCat = el.dataset.cat; renderCatalog(); return; }
+  if (el.dataset.del){ removeCatalog(el.dataset.del); return; }
+  if (el.dataset.add){ addDraft(el.dataset.add); return; }
+  if (el.dataset.act === 'addCatalog'){ addCatalog(); return; }
+  if (el.dataset.act === 'clearPhoto'){
+    pendingPhoto = null;
+    $('photoIn').value = '';
+    $('photoPreview').innerHTML = '📷';
+    return;
+  }
+  if (el.dataset.act === 'toggleScan'){ toggleScanMode(); return; }
+  if (el.dataset.step !== undefined){ stepQty(Number(el.dataset.i), Number(el.dataset.step)); return; }
+  if (el.dataset.remove !== undefined){ removeDraft(Number(el.dataset.remove)); return; }
+  if (el.dataset.act === 'checkout'){ checkout(); return; }
+  if (el.dataset.act === 'clearDraft'){ clearDraft(); return; }
+  if (el.dataset.toggleLedger){
     const name = el.dataset.toggleLedger;
     const box = document.querySelector(`[data-ledger="${CSS.escape(name)}"]`);
     if (box) box.classList.toggle('hidden');
     return;
   }
-  if (el.dataset.settle) { settle(el.dataset.settle); return; }
-
-  /* history */
-  if (el.dataset.bill) {
+  if (el.dataset.settle){ settle(el.dataset.settle); return; }
+  if (el.dataset.bill){
     const bill = (db.bills || []).find(b => String(b.no) === el.dataset.bill);
     if (bill) showReceipt(bill);
     return;
   }
-
-  /* employees */
-  if (el.dataset.act === 'addEmp') { addEmp(); return; }
-  if (el.dataset.delEmp) { delEmp(el.dataset.delEmp); return; }
-
-  /* settings */
-  if (el.dataset.act === 'saveShop') { saveShop(); return; }
-  if (el.dataset.act === 'backup') { backup(); return; }
-  if (el.dataset.act === 'resetAll') { resetAll(); return; }
-  if (el.dataset.act === 'exportDay') { exportDay(); return; }
-  if (el.dataset.toggleBill) {
+  if (el.dataset.act === 'addEmp'){ addEmp(); return; }
+  if (el.dataset.delEmp){ delEmp(el.dataset.delEmp); return; }
+  if (el.dataset.act === 'saveShop'){ saveShop(); return; }
+  if (el.dataset.act === 'backup'){ backup(); return; }
+  if (el.dataset.act === 'resetAll'){ resetAll(); return; }
+  if (el.dataset.act === 'exportDay'){ exportDay(); return; }
+  if (el.dataset.toggleBill){
     const k = el.dataset.toggleBill;
     db.showOnBill[k] = !db.showOnBill[k];
     saveStore(); renderShowToggles();
     return;
   }
-  if (el.dataset.act === 'printerType') {
-    db.printer.type = el.value; saveStore();
-    return;
-  }
-  if (el.dataset.act === 'printerConn') {
-    db.printer.conn = el.value; saveStore();
-    return;
-  }
-  if (el.dataset.act === 'previewLabel' || el.dataset.act === 'printLabel') {
+  if (el.dataset.act === 'printerType'){ db.printer.type = el.value; saveStore(); return; }
+  if (el.dataset.act === 'printerConn'){ db.printer.conn = el.value; saveStore(); return; }
+  if (el.dataset.act === 'scanType'){ db.scanner = el.value; saveStore(); toast('स्कैनर: ' + el.options[el.selectedIndex].text); return; }
+  if (el.dataset.act === 'previewLabel' || el.dataset.act === 'printLabel'){
     const pid = $('labelProduct').value;
     const copies = Math.max(1, Math.min(100, Number($('labelCopies').value || 1)));
-    const p = db.catalog.find(c => c.id === pid);
+    const p = (db.catalog || []).find(c => c.id === pid);
     if (!p) return toast('प्रोडक्ट चुनें', 'warn');
     const html = labelsHTML([p], copies);
     if (el.dataset.act === 'previewLabel'){
@@ -1628,36 +1699,68 @@ document.addEventListener('click', e => {
     }
     return;
   }
-
-  /* modal */
-  if (el.dataset.act === 'closeModal') { closeModal(); return; }
-  if (el.dataset.act === 'printCurrent') { printCurrent(); return; }
+  if (el.dataset.act === 'closeModal'){ closeModal(); return; }
+  if (el.dataset.act === 'printCurrent'){ printCurrent(); return; }
 });
 
-/* input events */
-document.addEventListener('input', e => {
-  const el = e.target;
-  if (el.dataset.act === 'searchCat') { renderCatalog(); }
-  if (el.dataset.act === 'searchHist') { renderHistory(); }
-  if (el.dataset.act === 'discInput' || el.dataset.act === 'paidInput') { renderSlip(); }
-  if (el.dataset.act === 'custInput') { renderKhataStatus(); }
-});
-
-/* select change */
+/* select changes */
 document.addEventListener('change', e => {
   const el = e.target;
-  if (el.id === 'loginShop') { refreshEmpSelect(); }
-  if (el.id === 'loginRole') {
-    $('empWrap').classList.toggle('hidden', el.value !== 'employee');
-  }
-  if (el.dataset.act === 'repRange') { renderReport(); }
-  if (el.id === 'modeIn') { renderKhataStatus(); }
+  if (el.id === 'loginShop'){ refreshEmpSelect(); return; }
+  if (el.id === 'loginRole'){ $('empWrap').classList.toggle('hidden', el.value !== 'employee'); return; }
+  if (el.dataset.act === 'repRange'){ renderReport(); return; }
+  if (el.id === 'modeIn'){ renderKhataStatus(); return; }
+  if (el.dataset.act === 'printerType'){ db.printer.type = el.value; saveStore(); return; }
+  if (el.dataset.act === 'printerConn'){ db.printer.conn = el.value; saveStore(); return; }
+  if (el.dataset.act === 'scanType'){ db.scanner = el.value; saveStore(); return; }
 });
 
-/* keyboard */
+/* input */
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.act === 'searchCat'){ renderCatalog(); return; }
+  if (el.dataset.act === 'searchHist'){ renderHistory(); return; }
+  if (el.dataset.act === 'discInput' || el.dataset.act === 'paidInput'){ renderSlip(); return; }
+  if (el.dataset.act === 'custInput'){ renderKhataStatus(); return; }
+});
+
+/* photo file */
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'photoIn') return;
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  try {
+    pendingPhoto = await compressImage(f, 200);
+    $('photoPreview').innerHTML = `<img src="${pendingPhoto}" alt="">`;
+    toast('फ़ोटो तैयार ✔');
+  } catch(err){
+    toast('फ़ोटो लोड नहीं हुई', 'err');
+  }
+});
+
+/* scanner input */
 document.addEventListener('keydown', e => {
+  if (e.target && e.target.id === 'scanIn'){
+    if (e.key === 'Enter'){
+      e.preventDefault();
+      const code = e.target.value.trim();
+      e.target.value = '';
+      if (!code) return;
+      const p = findProductByCode(code);
+      if (p){ addDraft(p.id); toast('✅ ' + p.name + ' जोड़ा गया'); }
+      else toast('❌ SKU "' + code + '" नहीं मिला', 'err');
+    }
+    return;
+  }
   if (e.key === 'Escape') closeModal();
-  if (e.ctrlKey && e.key === 'Enter' && db) { e.preventDefault(); checkout(); }
+  if (e.ctrlKey && e.key === 'Enter' && db){ e.preventDefault(); checkout(); }
+});
+
+/* auto-focus scan input when scan mode is on */
+document.addEventListener('click', e => {
+  if (scanMode && !e.target.closest('input,select,button,textarea,a,label')){
+    setTimeout(() => { const si = $('scanIn'); if (si) si.focus(); }, 30);
+  }
 });
 
 /* ============================================================
@@ -1668,11 +1771,6 @@ function init(){
   refreshShopSelect();
   refreshEmpSelect();
 
-  // restore theme from local pref
-  const theme = localStorage.getItem('jsc_theme');
-  if (theme === 'light') document.documentElement.dataset.theme = 'light';
-
-  // try session restore
   if (store.session && store.users[store.session.shopId]){
     session = store.session;
     enterApp();
