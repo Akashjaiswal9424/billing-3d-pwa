@@ -1,488 +1,911 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="hi" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
-  <title>Jaiswal Shopping Center — 3D Billing & Khata PWA</title>
-  <style>
-    :root {
-      --bg: #e2e8f0;
-      --surface: #ffffff;
-      --ink: #0f172a;
-      --muted: #475569;
-      --primary: #0f766e;
-      --primary-dark: #115e59;
-      --accent: #1d4ed8;
-      --warn: #b45309;
-      --border: #cbd5e1;
-      --shadow: 0 14px 30px rgba(15, 23, 42, 0.12);
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif; }
-    body {
-      margin: 0;
-      background: radial-gradient(circle at top left, #f8fafc, var(--bg));
-      color: var(--ink);
-      padding: 16px;
-      min-height: 100vh;
-    }
-    .stage {
-      margin: 0 auto;
-      transition: max-width 0.25s ease;
-      max-width: 1220px;
-    }
-    .stage.view-mobile { max-width: 430px; }
-    .stage.view-tablet { max-width: 820px; }
-    .stage.view-desktop { max-width: 1220px; }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0b1120" />
+<title>जैयसवाल शॉपिंग सेंटर — 3D POS & Khata</title>
+<style>
+  :root{
+    --bg-0:#060a13; --bg-1:#0d1526;
+    --glow-1:rgba(34,211,238,.16); --glow-2:rgba(245,185,66,.15);
+    --panel:rgba(17,26,46,.74); --panel-2:rgba(27,42,71,.66);
+    --line:rgba(148,163,184,.20);
+    --ink:#f1f5f9; --muted:#94a3b8;
+    --gold:#f5b942; --cyan:#22d3ee; --emerald:#10b981; --rose:#fb7185;
+    --r:20px; --shadow:0 22px 55px rgba(0,0,0,.45);
+  }
+  html[data-theme="light"]{
+    --bg-0:#eef2f7; --bg-1:#dde6f1;
+    --glow-1:rgba(8,145,178,.14); --glow-2:rgba(217,119,6,.13);
+    --panel:rgba(255,255,255,.82); --panel-2:rgba(255,255,255,.94);
+    --line:rgba(15,23,42,.13);
+    --ink:#0f172a; --muted:#64748b;
+    --gold:#b45309; --cyan:#0e7490; --emerald:#047857; --rose:#be123c;
+    --shadow:0 18px 40px rgba(15,23,42,.13);
+  }
+  *{box-sizing:border-box;font-family:"Segoe UI",system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;}
+  html,body{height:100%;}
+  body{
+    margin:0; min-height:100vh; color:var(--ink); padding:18px;
+    background:
+      radial-gradient(900px 520px at 12% -8%, var(--glow-1), transparent 60%),
+      radial-gradient(820px 520px at 92% 6%, var(--glow-2), transparent 58%),
+      linear-gradient(160deg, var(--bg-0), var(--bg-1));
+    background-attachment:fixed;
+    transition:background .35s ease, color .25s ease;
+  }
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:rgba(148,163,184,.32);border-radius:20px}
+  ::-webkit-scrollbar-track{background:transparent}
 
-    .card-3d {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.8);
-      transform: translateY(0);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .card-3d:hover { transform: translateY(-2px); }
+  .shell{max-width:1360px;margin:0 auto;perspective:1500px;transition:max-width .28s ease;}
+  .shell.v-mobile{max-width:430px}
+  .shell.v-tablet{max-width:860px}
+  .shell.v-desktop{max-width:1360px}
 
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-    .brand h1 { margin: 0; font-size: 21px; letter-spacing: -0.2px; }
-    .brand p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+  .glass{
+    background:var(--panel); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.10);
+    transform-style:preserve-3d; transition:transform .22s ease, border-color .22s ease, background .3s ease;
+  }
+  .glass.lift:hover{border-color:rgba(245,185,66,.42); transform:translateY(-3px) rotateX(1deg);}
 
-    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #f1f5f9; }
-    .seg button { border: none; background: transparent; color: var(--ink); padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .seg button.active { background: var(--ink); color: #fff; }
+  /* ---------- header ---------- */
+  .top{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;padding:16px 20px;margin-bottom:14px;}
+  .brand-row{display:flex;gap:13px;align-items:center;min-width:0;}
+  .badge-3d{
+    width:52px;height:52px;flex:0 0 52px;border-radius:16px;display:grid;place-items:center;
+    font-weight:900;font-size:17px;color:#09101d;letter-spacing:.5px;
+    background:linear-gradient(135deg,var(--gold),#fde68a 55%,var(--cyan));
+    box-shadow:0 12px 26px rgba(245,185,66,.28);
+  }
+  .brand h1{margin:0;font-size:19px;letter-spacing:.2px;line-height:1.25;}
+  .brand p{margin:3px 0 0;font-size:12px;color:var(--muted);line-height:1.45;max-width:520px;}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+  .seg{display:inline-flex;padding:3px;border-radius:13px;background:rgba(2,6,23,.55);border:1px solid var(--line);}
+  html[data-theme="light"] .seg{background:rgba(255,255,255,.7);}
+  .seg button{background:transparent;color:var(--muted);border:0;padding:7px 11px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;transition:.18s;}
+  .seg button.active{background:linear-gradient(135deg,var(--cyan),#0284c7);color:#04101c;}
+  .btn{
+    border:1px solid var(--line);border-radius:13px;padding:9px 13px;font-size:13px;font-weight:700;cursor:pointer;
+    color:var(--ink);background:rgba(30,41,59,.72);transition:.18s ease;white-space:nowrap;
+  }
+  html[data-theme="light"] .btn{background:rgba(255,255,255,.85);}
+  .btn:hover{transform:translateY(-1px);border-color:var(--cyan);}
+  .btn:active{transform:translateY(0) scale(.98);}
+  .btn.gold{background:linear-gradient(135deg,var(--gold),#d97706);color:#0a0f1a;border:0;}
+  .btn.emerald{background:linear-gradient(135deg,var(--emerald),#059669);color:#03150e;border:0;}
+  .btn.rose{background:rgba(251,113,133,.16);color:var(--rose);border-color:rgba(251,113,133,.35);}
+  .btn.ghost{background:transparent;}
 
-    button, input, select {
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 14px;
-    }
-    button {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:hover { background: var(--primary-dark); }
-    button.blue { background: var(--accent); }
-    button.warn { background: var(--warn); }
-    button.ghost { background: #e2e8f0; color: var(--ink); }
-    button.danger { background: #b91c1c; padding: 5px 9px; font-size: 12px; }
+  /* ---------- kpi ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:13px;margin-bottom:14px;}
+  .kpi{padding:15px 17px;position:relative;overflow:hidden;}
+  .kpi::after{
+    content:"";position:absolute;inset:auto -22px -32px auto;width:98px;height:98px;border-radius:50%;
+    background:radial-gradient(circle,rgba(34,211,238,.20),transparent 70%);pointer-events:none;
+  }
+  .kpi small{color:var(--muted);font-size:11.5px;display:block;letter-spacing:.4px;text-transform:uppercase;font-weight:700;}
+  .kpi strong{font-size:23px;font-weight:900;display:block;margin-top:6px;color:var(--gold);letter-spacing:.3px;}
 
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .kpi {
-      background: linear-gradient(145deg, #ffffff, #f8fafc);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      box-shadow: 0 6px 14px rgba(15,23,42,0.06);
-    }
-    .kpi .label { font-size: 12px; color: var(--muted); }
-    .kpi .val { font-size: 20px; font-weight: 800; margin-top: 4px; }
+  /* ---------- layout ---------- */
+  .pos-grid{display:grid;grid-template-columns:1.38fr .95fr;gap:14px;margin-bottom:14px;}
+  @media(max-width:1000px){.pos-grid{grid-template-columns:1fr}}
+  .pad{padding:17px 18px;}
+  .sec-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px;flex-wrap:wrap;}
+  .sec-head h2{margin:0;font-size:15.5px;letter-spacing:.2px;}
+  .sec-head h2 span{color:var(--cyan);}
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; margin-bottom: 14px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 9px; margin-bottom: 10px; }
+  .inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px;margin-bottom:12px;}
+  input,select{
+    width:100%;padding:10px 12px;border-radius:12px;font-size:13.5px;color:var(--ink);
+    background:rgba(2,6,23,.55);border:1px solid var(--line);outline:none;transition:.18s;
+  }
+  html[data-theme="light"] input,html[data-theme="light"] select{background:rgba(255,255,255,.9);}
+  input::placeholder{color:var(--muted);opacity:.85}
+  input:focus,select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.14);}
+  select option{background:#0f172a;color:#f1f5f9}
+  html[data-theme="light"] select option{background:#fff;color:#0f172a}
 
-    h2, h3 { margin: 0 0 10px; font-size: 16px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
-    th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; }
-    th { background: #f1f5f9; }
-    .right { text-align: right; }
-    .total-box { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 18px; font-weight: 800; }
+  /* ---------- category chips ---------- */
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px;}
+  .chip{
+    border:1px solid var(--line);background:rgba(2,6,23,.5);color:var(--muted);
+    padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;transition:.18s;
+  }
+  html[data-theme="light"] .chip{background:rgba(255,255,255,.8)}
+  .chip:hover{border-color:var(--cyan);color:var(--ink)}
+  .chip.active{background:linear-gradient(135deg,var(--gold),#d97706);color:#0a0f1a;border-color:transparent;}
 
-    .stamp-row {
-      display: none;
-      justify-content: space-between;
-      margin-top: 26px;
-      padding-top: 12px;
-      border-top: 1px dashed #000;
-      font-size: 12px;
-    }
-    .status-msg { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  /* ---------- catalog tiles ---------- */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:11px;max-height:430px;overflow:auto;padding-right:3px;}
+  .tile{
+    position:relative;text-align:left;padding:12px 13px;border-radius:16px;cursor:pointer;
+    background:var(--panel-2);border:1px solid var(--line);color:var(--ink);
+    transition:.18s ease;box-shadow:0 10px 22px rgba(0,0,0,.26);
+  }
+  .tile:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 16px 30px rgba(0,0,0,.34);}
+  .tile:active{transform:translateY(-1px) scale(.985);}
+  .tile .sku{font-size:10px;color:var(--cyan);font-weight:800;letter-spacing:.5px;}
+  .tile .name{font-size:13.5px;font-weight:700;margin:5px 0 8px;line-height:1.35;}
+  .tile .price{font-size:15px;font-weight:900;color:var(--gold);}
+  .tile .cat{font-size:10px;color:var(--muted);margin-top:4px;display:block;}
+  .tile .del{
+    position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:8px;border:0;cursor:pointer;
+    background:rgba(251,113,133,.16);color:var(--rose);font-size:14px;line-height:1;font-weight:800;
+    opacity:0;transition:.18s;
+  }
+  .tile:hover .del{opacity:1}
+  .tile .del:hover{background:rgba(251,113,133,.35)}
 
-    @media print {
-      body { background: #fff; padding: 0; }
-      .stage, .stage.view-mobile, .stage.view-tablet { max-width: 100%; }
-      .no-print { display: none !important; }
-      .card-3d, .kpi { box-shadow: none; border: 1px solid #000; border-radius: 0; transform: none; }
-      .stamp-row { display: flex; }
-      th { background: #eee !important; -webkit-print-color-adjust: exact; }
-    }
-  </style>
+  /* ---------- bill slip ---------- */
+  .slip-list{display:flex;flex-direction:column;gap:8px;max-height:330px;overflow:auto;padding-right:3px;}
+  .slip-item{
+    display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;
+    padding:10px 12px;border-radius:14px;background:rgba(2,6,23,.48);border:1px solid var(--line);font-size:13px;
+    animation:pop .22s ease;
+  }
+  html[data-theme="light"] .slip-item{background:rgba(255,255,255,.75)}
+  @keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  .slip-item small{color:var(--muted);font-size:11.5px;}
+  .si-qty{display:flex;align-items:center;gap:7px;}
+  .si-qty button{
+    width:26px;height:26px;border-radius:9px;border:1px solid var(--line);background:rgba(30,41,59,.8);
+    color:var(--ink);font-weight:900;cursor:pointer;font-size:14px;line-height:1;transition:.15s;
+  }
+  .si-qty button:hover{border-color:var(--cyan);background:rgba(34,211,238,.16);}
+  .si-amt{font-weight:900;color:var(--gold);font-size:13.5px;min-width:62px;text-align:right;}
+  .si-del{background:transparent;border:0;color:var(--rose);font-size:17px;cursor:pointer;padding:0 2px;line-height:1;}
+  .si-del:hover{transform:scale(1.2)}
+
+  .totals{margin-top:13px;border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:7px;}
+  .trow{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);}
+  .trow b{color:var(--ink);font-weight:800;}
+  .total-bar{
+    display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:13px 16px;border-radius:16px;
+    background:linear-gradient(135deg,rgba(245,185,66,.16),rgba(34,211,238,.12));
+    border:1px solid rgba(245,185,66,.35);
+  }
+  .total-bar span{font-weight:800;letter-spacing:1px;font-size:13px;color:var(--muted)}
+  .total-bar strong{font-size:24px;color:var(--gold);letter-spacing:.5px;}
+
+  /* ---------- bottom ---------- */
+  .bottom-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;}
+  .row-card{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 13px;border-radius:14px;
+    background:rgba(2,6,23,.42);border:1px solid var(--line);margin-bottom:8px;font-size:13px;transition:.18s;
+  }
+  html[data-theme="light"] .row-card{background:rgba(255,255,255,.72)}
+  .row-card:hover{border-color:rgba(34,211,238,.45)}
+  .row-card small{color:var(--muted);font-size:11.5px}
+  .badge{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;letter-spacing:.4px}
+  .badge.cash{background:rgba(16,185,129,.16);color:var(--emerald)}
+  .badge.upi{background:rgba(34,211,238,.16);color:var(--cyan)}
+  .badge.khata{background:rgba(245,185,66,.16);color:var(--gold)}
+  .empty{color:var(--muted);font-size:13px;padding:14px 4px;text-align:center;}
+
+  .drawer{display:none;margin-bottom:14px;animation:slide .25s ease}
+  .drawer.open{display:block}
+  @keyframes slide{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+  /* ---------- modal / receipt ---------- */
+  .modal-backdrop{
+    position:fixed;inset:0;background:rgba(2,6,23,.72);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;padding:18px;z-index:60;
+  }
+  .modal-backdrop.open{display:flex}
+  .modal{
+    background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;
+    max-width:520px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6);
+    animation:pop .25s ease;
+  }
+  .modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:13px;flex-wrap:wrap}
+
+  .rcpt{background:#fff;color:#000;padding:22px 24px;border-radius:12px;font-size:13px;line-height:1.5;}
+  .rcpt-head{text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:10px}
+  .rcpt-head h2{margin:0;font-size:19px;letter-spacing:.4px}
+  .rcpt-head p{margin:3px 0 0;font-size:11.5px;color:#333}
+  .rcpt-bar{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin-bottom:4px}
+  .rcpt-tbl{width:100%;border-collapse:collapse;margin:11px 0;font-size:12.5px}
+  .rcpt-tbl th{border-bottom:1.5px solid #000;padding:6px 4px;text-align:left;font-size:11.5px;letter-spacing:.3px}
+  .rcpt-tbl td{padding:5px 4px;border-bottom:1px dotted #bbb}
+  .rcpt-tbl .r{text-align:right}
+  .rcpt-tbl .c{text-align:center}
+  .rcpt-tot{display:flex;flex-direction:column;gap:4px;font-size:12.5px;margin-top:8px}
+  .rcpt-tot>div{display:flex;justify-content:space-between}
+  .rcpt-tot .grand{border-top:2px solid #000;margin-top:5px;padding-top:6px;font-size:15px;font-weight:900}
+  .rcpt-note{text-align:center;font-size:11.5px;margin:14px 0 0;color:#333}
+  .rcpt-sign{display:flex;justify-content:space-between;margin-top:26px;padding-top:9px;border-top:1px dashed #000;font-size:11.5px}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,26px);opacity:0;pointer-events:none;
+    padding:11px 20px;border-radius:14px;font-size:13px;font-weight:700;z-index:99;
+    background:rgba(16,185,129,.95);color:#03150e;box-shadow:0 14px 34px rgba(0,0,0,.4);
+    transition:opacity .25s, transform .25s;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.warn{background:rgba(245,185,66,.95);color:#1a1204}
+  .toast.err{background:rgba(251,113,133,.95);color:#2a0710}
+
+  /* ---------- print ---------- */
+  #printArea{display:none}
+  @media print{
+    body{background:#fff!important;padding:0!important;margin:0!important}
+    .shell,.modal-backdrop,.toast{display:none!important}
+    #printArea{display:block!important}
+    #printArea .rcpt{padding:0;border-radius:0;font-size:12.5px}
+    @page{size:A4;margin:14mm}
+  }
+</style>
 </head>
 <body>
-  <div class="stage view-desktop" id="stage">
-    <div class="card-3d topbar">
+
+<div class="shell v-desktop" id="shell">
+
+  <!-- ================= HEADER ================= -->
+  <header class="glass lift top">
+    <div class="brand-row">
+      <div class="badge-3d">3D</div>
       <div class="brand">
-        <h1 id="uiShopName">Jaiswal Shopping Center</h1>
-        <p id="uiShopMeta">शिवनगर कॉलोनी, बटकाखापा, तहसील हर्रई, जिला छिंदवाड़ा, MP 480224</p>
-      </div>
-      <div class="toolbar no-print">
-        <div class="seg" title="Preview Size">
-          <button type="button" id="vMob" onclick="setView('mobile')">Mobile</button>
-          <button type="button" id="vTab" onclick="setView('tablet')">Tablet</button>
-          <button type="button" id="vDesk" class="active" onclick="setView('desktop')">Desktop</button>
-        </div>
-        <button type="button" class="ghost" onclick="toggleLang()" id="btnLang">English</button>
-        <button type="button" class="blue" onclick="window.print()" id="btnPrint">A4 Print</button>
-        <button type="button" class="warn" onclick="exportJSON()" id="btnBackup">JSON Backup</button>
+        <h1 id="shopNameUi">जैयसवाल शॉपिंग सेंटर</h1>
+        <p id="shopMetaUi">शिवनगर कॉलोनी, बटकाखापा, तहसील हर्रई, जिला छिंदवाड़ा, MP 480224</p>
       </div>
     </div>
-
-    <div class="kpis">
-      <div class="kpi"><div class="label" id="lblSales">आज की बिक्री (Sales)</div><div class="val">₹<span id="kpiSales">0.00</span></div></div>
-      <div class="kpi"><div class="label" id="lblBills">कुल बिल (Bills)</div><div class="val"><span id="kpiBills">0</span></div></div>
-      <div class="kpi"><div class="label" id="lblKhata">कुल बकाया खाता (Khata)</div><div class="val">₹<span id="kpiKhata">0.00</span></div></div>
-      <div class="kpi"><div class="label" id="lblItems">कैटलॉग आइटम (Items)</div><div class="val"><span id="kpiItems">0</span></div></div>
-    </div>
-
-    <div class="card-3d no-print" style="margin-bottom:14px;">
-      <h2 id="hSetup">दुकान व Apps Script सेटअप (Shop Setup)</h2>
-      <div class="form-grid">
-        <input id="sName" placeholder="दुकान का नाम / Shop Name" />
-        <input id="sAddr" placeholder="पता / Address" />
-        <input id="sPhone" placeholder="फ़ोन / GSTIN" />
-        <input id="sRelay" placeholder="Apps Script Web App URL (Optional)" />
-        <button type="button" onclick="saveSetup()" id="btnSaveSetup">Save Setup</button>
+    <div class="controls no-print">
+      <div class="seg">
+        <button id="vMob" onclick="setView('mobile')">Mobile</button>
+        <button id="vTab" onclick="setView('tablet')">Tablet</button>
+        <button id="vDesk" class="active" onclick="setView('desktop')">Desktop</button>
       </div>
-      <div class="status-msg" id="relayStatus">Offline/localStorage active. Relay URL डालने पर बिल Sheet में भी सिंक होंगे।</div>
+      <button class="btn" onclick="toggleDrawer()">⚙ Setup</button>
+      <button class="btn" onclick="toggleTheme()" id="themeBtn">☀ Light</button>
+      <button class="btn" onclick="toggleLang()" id="langBtn">English</button>
+      <button class="btn gold" onclick="printLast()">🖨 HP 1005 Print</button>
+      <button class="btn" onclick="exportBackup()">⬇ Backup</button>
     </div>
+  </header>
 
-    <div class="grid-2">
-      <div class="card-3d">
-        <h2 id="hBill">नया बिल (New Bill)</h2>
-        <div class="form-grid no-print">
-          <input id="custName" placeholder="ग्राहक का नाम / Customer" />
-          <select id="payMode">
-            <option value="Cash">Cash (नकद)</option>
-            <option value="UPI">UPI</option>
-            <option value="Khata">Khata (उधार)</option>
-          </select>
-          <select id="catSelect" onchange="fillFromCatalog()">
-            <option value="">-- Catalog से चुनें --</option>
-          </select>
-          <input id="itemName" placeholder="आइटम का नाम" />
-          <input id="itemQty" type="number" min="1" step="1" value="1" placeholder="Qty" />
-          <input id="itemRate" type="number" min="0" step="0.01" placeholder="Rate ₹" />
-          <button type="button" onclick="addItem()" id="btnAddItem">Add Item</button>
-        </div>
+  <!-- ================= SETUP DRAWER ================= -->
+  <section class="drawer glass pad" id="setupDrawer">
+    <div class="sec-head">
+      <h2>Shop &amp; Google Apps Script Relay Setup</h2>
+      <button class="btn" onclick="toggleDrawer()">बंद करें</button>
+    </div>
+    <div class="inputs">
+      <input id="inShop" placeholder="Shop Name" />
+      <input id="inAddr" placeholder="Address" />
+      <input id="inPhone" placeholder="Phone" />
+      <input id="inGstin" placeholder="GSTIN (optional)" />
+      <input id="inFooter" placeholder="Receipt footer note" />
+      <input id="inRelay" placeholder="Apps Script Web App URL" />
+      <button class="btn emerald" onclick="saveSetup()">✔ Save Setup</button>
+    </div>
+  </section>
 
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Item</th>
-              <th class="right">Qty</th>
-              <th class="right">Rate</th>
-              <th class="right">Amount</th>
-              <th class="no-print">Del</th>
-            </tr>
-          </thead>
-          <tbody id="billRows"></tbody>
-        </table>
+  <!-- ================= KPI ================= -->
+  <section class="kpis">
+    <div class="glass lift kpi"><small id="kSalesL">आज की बिक्री</small><strong id="kSales">₹0</strong></div>
+    <div class="glass lift kpi"><small id="kBillsL">कुल बिल</small><strong id="kBills">0</strong></div>
+    <div class="glass lift kpi"><small id="kKhataL">कुल बकाया खाता</small><strong id="kKhata">₹0</strong></div>
+    <div class="glass lift kpi"><small id="kCatL">कैटलॉग आइटम</small><strong id="kCat">0</strong></div>
+  </section>
 
-        <div class="total-box">
-          <span>Bill #<span id="billNo">101</span></span>
-          <span>Total: ₹<span id="billTotal">0.00</span></span>
-        </div>
+  <!-- ================= POS ================= -->
+  <main class="pos-grid">
 
-        <div class="toolbar no-print" style="margin-top:10px;">
-          <button type="button" onclick="saveBill()" id="btnSaveBill">Save Bill & Sync</button>
-          <button type="button" class="ghost" onclick="clearDraft()" id="btnClear">Clear</button>
-        </div>
-
-        <div class="stamp-row">
-          <div>ग्राहक हस्ताक्षर / Customer Sign</div>
-          <div>मुहर व संचालक हस्ताक्षर / Stamp & Sign (HP 1005 Print)</div>
-        </div>
+    <!-- CATALOG -->
+    <section class="glass pad no-print">
+      <div class="sec-head">
+        <h2>🧾 3D कैटलॉग <span style="font-size:12px;color:var(--muted)">(टैप करके बिल में जोड़ें)</span></h2>
+        <input id="searchCat" placeholder="Search SKU / Name..." oninput="renderCatalog()" style="max-width:200px;" />
       </div>
 
-      <div class="card-3d">
-        <h2 id="hKhata">खाता बही (Khata Ledger)</h2>
-        <table>
-          <thead>
-            <tr><th>Customer</th><th class="right">Balance (₹)</th><th class="no-print">Action</th></tr>
-          </thead>
-          <tbody id="khataRows"></tbody>
-        </table>
+      <div class="chips" id="catChips"></div>
+      <div class="tiles" id="catalogTiles"></div>
 
-        <h3 style="margin-top:18px;" id="hCatalog">कैटलॉग व बारकोड / SKU</h3>
-        <div class="form-grid no-print">
-          <input id="cSku" placeholder="SKU / Barcode" />
-          <input id="cName" placeholder="Product Name" />
-          <input id="cPrice" type="number" min="0" step="0.01" placeholder="Price ₹" />
-          <button type="button" class="blue" onclick="addCatalog()">Add Catalog</button>
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);">
+        <div class="inputs" style="margin-bottom:0">
+          <input id="skuIn" placeholder="SKU (e.g. JSC-05)" />
+          <input id="nameIn" placeholder="नया आइटम / Item Name" />
+          <input id="catIn" placeholder="Category" />
+          <input id="priceIn" type="number" min="0" step="0.01" placeholder="Rate ₹" />
+          <button class="btn emerald" onclick="addCatalog()">+ Add Item</button>
         </div>
-        <table>
-          <thead><tr><th>SKU</th><th>Product</th><th class="right">Rate</th></tr></thead>
-          <tbody id="catalogRows"></tbody>
-        </table>
       </div>
-    </div>
+    </section>
 
-    <div class="card-3d">
-      <h2 id="hHistory">हाल के बिल (Recent Bills)</h2>
-      <table>
-        <thead>
-          <tr><th>Bill #</th><th>Date</th><th>Customer</th><th>Mode</th><th class="right">Total (₹)</th><th class="no-print">Sync</th></tr>
-        </thead>
-        <tbody id="historyRows"></tbody>
-      </table>
+    <!-- BILL SLIP -->
+    <section class="glass pad">
+      <div class="sec-head">
+        <h2>🧮 लाइव बिल स्लिप #<span id="billNo">101</span></h2>
+        <span style="font-size:11.5px;color:var(--cyan);font-weight:700" id="syncBadge">● Local Ready</span>
+      </div>
+
+      <div class="inputs no-print">
+        <input id="custIn" placeholder="ग्राहक का नाम / Customer" />
+        <select id="modeIn">
+          <option value="Cash">Cash (नकद)</option>
+          <option value="UPI">UPI</option>
+          <option value="Khata">Khata (उधार)</option>
+        </select>
+        <input id="discIn" type="number" min="0" step="1" placeholder="छूट ₹ (Discount)" oninput="renderSlip()" />
+      </div>
+
+      <div class="slip-list" id="slipList"></div>
+
+      <div class="totals">
+        <div class="trow"><span>उप-योग (Subtotal)</span><b id="subTotal">₹0</b></div>
+        <div class="trow"><span>छूट (Discount)</span><b id="discShow">- ₹0</b></div>
+      </div>
+
+      <div class="total-bar">
+        <span>TOTAL</span>
+        <strong id="slipTotal">₹0</strong>
+      </div>
+
+      <div class="controls no-print" style="margin-top:12px;">
+        <button class="btn emerald" style="flex:1;" onclick="checkout()">💾 Save &amp; Print Bill</button>
+        <button class="btn rose" onclick="clearDraft()">✕ Clear</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= BOTTOM ================= -->
+  <section class="bottom-grid">
+    <div class="glass pad">
+      <div class="sec-head"><h2 id="khataHeading">📒 खाता बही (Khata)</h2></div>
+      <div id="khataList"></div>
+    </div>
+    <div class="glass pad">
+      <div class="sec-head">
+        <h2 id="histHeading">🕘 हाल के बिल (History)</h2>
+        <input id="searchHist" placeholder="खोजें..." oninput="renderHistory()" style="max-width:150px;" class="no-print" />
+      </div>
+      <div id="histList"></div>
+    </div>
+  </section>
+
+  <footer style="text-align:center;color:var(--muted);font-size:11.5px;padding:16px 0 4px;">
+    © <span id="year"></span> जैयसवाल शॉपिंग सेंटर • Data आपके ब्राउज़र में सुरक्षित है (LocalStorage)
+  </footer>
+</div>
+
+<!-- ================= RECEIPT MODAL ================= -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <div id="modalBody"></div>
+    <div class="modal-actions no-print">
+      <button class="btn" onclick="closeModal()">बंद करें</button>
+      <button class="btn gold" onclick="printCurrent()">🖨 Print Receipt</button>
     </div>
   </div>
+</div>
 
-  <script>
-    const STORAGE_KEY = 'jaiswal_billing_3d_pwa_v2';
-    let lang = 'hi';
+<!-- print-only area -->
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
 
-    const defaultData = {
-      shop: {
-        name: 'Jaiswal Shopping Center',
-        addr: 'शिवनगर कॉलोनी, बटकाखापा, तहसील हर्रई, जिला छिंदवाड़ा, MP 480224',
-        phone: '',
-        relayUrl: ''
-      },
-      nextBillNo: 101,
-      draft: [],
-      catalog: [
-        { sku: 'JSC-001', name: 'General Item', price: 100 }
-      ],
-      khata: {},
-      bills: []
-    };
+<script>
+/* =========================================================
+   जैयसवाल शॉपिंग सेंटर — 3D POS & Khata  (v4)
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const KEY = 'jsc_3d_pos_v4';
+const OLDKEY = 'jsc_3d_pos_v3';
+const INR = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
 
-    let db = loadDB();
+const money = n => '₹' + INR.format(Number(n) || 0);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const clone = o => (typeof structuredClone === 'function' ? structuredClone(o) : JSON.parse(JSON.stringify(o)));
+const todayKey = () => new Date().toDateString();
 
-    function loadDB() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultData);
-        return Object.assign(structuredClone(defaultData), JSON.parse(raw));
-      } catch {
-        return structuredClone(defaultData);
-      }
-    }
+/* ---------------- SEED ---------------- */
+const SEED = {
+  shop: {
+    name: 'जैयसवाल शॉपिंग सेंटर',
+    addr: 'शिवनगर कॉलोनी, बटकाखापा, तहसील हर्रई, जिला छिंदवाड़ा, MP 480224',
+    phone: '', gstin: '', relay: '',
+    footer: 'धन्यवाद! पुनः पधारें 🙏'
+  },
+  billNo: 101,
+  catalog: [
+    { id:'c1', sku:'JSC-01', name:'किराना कॉम्बो',   cat:'किराना',   price:250 },
+    { id:'c2', sku:'JSC-02', name:'कपड़ा पैक',       cat:'कपड़ा',    price:699 },
+    { id:'c3', sku:'JSC-03', name:'स्टेशनरी सेट',    cat:'स्टेशनरी', price:140 },
+    { id:'c4', sku:'JSC-04', name:'घरेलू सामान',     cat:'घरेलू',    price:420 }
+  ],
+  draft: [],
+  khata: {},        // { name: due }
+  bills: [],
+  payments: [],
+  settings: { theme:'dark', lang:'hi' }
+};
 
-    function saveDB() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-      render();
-    }
+/* ---------------- LOAD / SAVE ---------------- */
+let db = load();
 
-    function setView(mode) {
-      const stage = document.getElementById('stage');
-      stage.className = 'stage view-' + mode;
-      ['mobile', 'tablet', 'desktop'].forEach(m => {
-        const el = document.getElementById('v' + (m === 'mobile' ? 'Mob' : m === 'tablet' ? 'Tab' : 'Desk'));
-        el.classList.toggle('active', m === mode);
-      });
-    }
+function load(){
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch {}
+  if (!raw) { try { raw = JSON.parse(localStorage.getItem(OLDKEY) || 'null'); } catch {} }
+  if (!raw) return clone(SEED);
 
-    function toggleLang() {
-      lang = lang === 'hi' ? 'en' : 'hi';
-      document.getElementById('btnLang').textContent = lang === 'hi' ? 'English' : 'हिंदी';
-      document.getElementById('hSetup').textContent = lang === 'hi' ? 'दुकान व Apps Script सेटअप' : 'Shop & Apps Script Setup';
-      document.getElementById('hBill').textContent = lang === 'hi' ? 'नया बिल' : 'New Bill';
-      document.getElementById('hKhata').textContent = lang === 'hi' ? 'खाता बही (Khata)' : 'Khata Ledger';
-      document.getElementById('hHistory').textContent = lang === 'hi' ? 'हाल के बिल' : 'Recent Bills';
-    }
+  const d = clone(SEED);
+  d.shop = { ...d.shop, ...(raw.shop || {}) };
+  d.billNo = Number(raw.billNo) || d.billNo;
 
-    function saveSetup() {
-      db.shop.name = document.getElementById('sName').value.trim() || defaultData.shop.name;
-      db.shop.addr = document.getElementById('sAddr').value.trim() || defaultData.shop.addr;
-      db.shop.phone = document.getElementById('sPhone').value.trim();
-      db.shop.relayUrl = document.getElementById('sRelay').value.trim();
-      saveDB();
-    }
+  if (Array.isArray(raw.catalog)) {
+    d.catalog = raw.catalog.map((c, i) => ({
+      id: c.id || ('c' + (i + 1)),
+      sku: c.sku || ('JSC-' + String(i + 1).padStart(2, '0')),
+      name: c.name || 'Item',
+      cat: c.cat || 'अन्य',
+      price: Number(c.price) || 0
+    }));
+  }
+  if (Array.isArray(raw.draft)) d.draft = raw.draft.map(x => ({
+    id: x.id || null, name: x.name, rate: Number(x.rate) || 0, qty: Number(x.qty) || 1
+  }));
+  if (raw.khata && typeof raw.khata === 'object') d.khata = raw.khata;
+  if (Array.isArray(raw.bills)) d.bills = raw.bills;
+  if (Array.isArray(raw.payments)) d.payments = raw.payments;
+  if (raw.settings) d.settings = { ...d.settings, ...raw.settings };
+  return d;
+}
 
-    function addCatalog() {
-      const sku = (document.getElementById('cSku').value.trim() || ('JSC-' + (db.catalog.length + 1)));
-      const name = document.getElementById('cName').value.trim();
-      const price = Number(document.getElementById('cPrice').value || 0);
-      if (!name) return;
-      db.catalog.push({ sku, name, price });
-      document.getElementById('cSku').value = '';
-      document.getElementById('cName').value = '';
-      document.getElementById('cPrice').value = '';
-      saveDB();
-    }
+function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
 
-    function fillFromCatalog() {
-      const idx = Number(document.getElementById('catSelect').value);
-      if (Number.isNaN(idx) || !db.catalog[idx]) return;
-      document.getElementById('itemName').value = db.catalog[idx].name;
-      document.getElementById('itemRate').value = db.catalog[idx].price;
-    }
+/* ---------------- TOAST ---------------- */
+function toast(msg, kind = 'ok'){
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (kind === 'warn' ? ' warn' : kind === 'err' ? ' err' : '');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.className = 'toast', 2200);
+}
 
-    function addItem() {
-      const name = document.getElementById('itemName').value.trim();
-      const qty = Number(document.getElementById('itemQty').value || 0);
-      const rate = Number(document.getElementById('itemRate').value || 0);
-      if (!name || qty <= 0 || rate < 0) return;
-      db.draft.push({ name, qty, rate, amount: qty * rate });
-      document.getElementById('itemName').value = '';
-      document.getElementById('itemRate').value = '';
-      document.getElementById('itemQty').value = 1;
-      saveDB();
-    }
+/* ---------------- VIEW / THEME / LANG ---------------- */
+function setView(m){
+  $('shell').className = 'shell v-' + m;
+  [['mobile','vMob'],['tablet','vTab'],['desktop','vDesk']].forEach(([k, id]) =>
+    $(id).classList.toggle('active', k === m));
+}
 
-    function removeDraft(i) {
-      db.draft.splice(i, 1);
-      saveDB();
-    }
+function toggleTheme(){
+  const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = next;
+  db.settings.theme = next;
+  $('themeBtn').textContent = next === 'light' ? '🌙 Dark' : '☀ Light';
+  save();
+}
 
-    function clearDraft() {
-      db.draft = [];
-      saveDB();
-    }
+const L = {
+  hi: { sales:'आज की बिक्री', bills:'कुल बिल', khata:'कुल बकाया खाता', cat:'कैटलॉग आइटम' },
+  en: { sales:'TODAY SALES',   bills:'TOTAL BILLS', khata:'KHATA DUE',     cat:'CATALOG ITEMS' }
+};
 
-    async function syncBillToRelay(bill) {
-      if (!db.shop.relayUrl) return false;
-      try {
-        await fetch(db.shop.relayUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ type: 'bill', shop: db.shop.name, bill })
-        });
-        bill.synced = true;
-        saveDB();
-        return true;
-      } catch {
-        return false;
-      }
-    }
+function applyLang(){
+  const l = L[db.settings.lang];
+  $('kSalesL').textContent = l.sales;
+  $('kBillsL').textContent = l.bills;
+  $('kKhataL').textContent = l.khata;
+  $('kCatL').textContent   = l.cat;
+  $('langBtn').textContent = db.settings.lang === 'hi' ? 'English' : 'हिंदी';
+}
 
-    async function saveBill() {
-      const total = db.draft.reduce((s, r) => s + r.amount, 0);
-      if (!total) return alert('पहले आइटम जोड़ें।');
-      const customer = document.getElementById('custName').value.trim() || 'Walk-in';
-      const mode = document.getElementById('payMode').value;
-      const bill = {
-        billNo: db.nextBillNo++,
-        date: new Date().toLocaleString('en-IN'),
-        customer,
-        mode,
-        items: [...db.draft],
-        total,
-        synced: false
-      };
-      if (mode === 'Khata') {
-        db.khata[customer] = (db.khata[customer] || 0) + total;
-      }
-      db.bills.unshift(bill);
-      db.draft = [];
-      document.getElementById('custName').value = '';
-      saveDB();
-      await syncBillToRelay(bill);
-    }
+function toggleLang(){
+  db.settings.lang = db.settings.lang === 'hi' ? 'en' : 'hi';
+  applyLang(); save();
+}
 
-    function settleKhata(name) {
-      const current = Number(db.khata[name] || 0);
-      const amt = Number(prompt(`${name} से प्राप्त राशि (Balance ₹${current.toFixed(2)})`, current) || 0);
-      if (amt <= 0) return;
-      db.khata[name] = Math.max(0, current - amt);
-      saveDB();
-    }
+/* ---------------- DRAWER / SETUP ---------------- */
+function toggleDrawer(){ $('setupDrawer').classList.toggle('open'); }
 
-    function exportJSON() {
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `jaiswal-billing-backup-${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
+function saveSetup(){
+  db.shop.name   = $('inShop').value.trim()   || SEED.shop.name;
+  db.shop.addr   = $('inAddr').value.trim()   || SEED.shop.addr;
+  db.shop.phone  = $('inPhone').value.trim();
+  db.shop.gstin  = $('inGstin').value.trim();
+  db.shop.footer = $('inFooter').value.trim() || SEED.shop.footer;
+  db.shop.relay  = $('inRelay').value.trim();
+  save(); renderAll(); toggleDrawer();
+  toast('सेटअप सेव हो गया ✔');
+}
 
-    function render() {
-      document.getElementById('uiShopName').textContent = db.shop.name;
-      document.getElementById('uiShopMeta').textContent = [db.shop.addr, db.shop.phone].filter(Boolean).join(' | ');
-      document.getElementById('sName').value = db.shop.name;
-      document.getElementById('sAddr').value = db.shop.addr;
-      document.getElementById('sPhone').value = db.shop.phone;
-      document.getElementById('sRelay').value = db.shop.relayUrl;
-      document.getElementById('relayStatus').textContent = db.shop.relayUrl
-        ? `Relay Connected: ${db.shop.relayUrl}`
-        : 'Offline/localStorage active. Relay URL डालने पर बिल Sheet में भी सिंक होंगे।';
+/* ---------------- CATALOG ---------------- */
+let activeCat = 'All';
 
-      document.getElementById('billNo').textContent = db.nextBillNo;
-      const draftTotal = db.draft.reduce((s, r) => s + r.amount, 0);
-      document.getElementById('billTotal').textContent = draftTotal.toFixed(2);
+function addCatalog(){
+  const name = $('nameIn').value.trim();
+  const price = Number($('priceIn').value || 0);
+  if (!name) { toast('आइटम का नाम लिखें', 'warn'); return; }
+  if (price <= 0) { toast('सही रेट डालें', 'warn'); return; }
 
-      document.getElementById('billRows').innerHTML = db.draft.length
-        ? db.draft.map((r, i) => `
-            <tr>
-              <td>${i + 1}</td>
-              <td>${escapeHtml(r.name)}</td>
-              <td class="right">${r.qty}</td>
-              <td class="right">${r.rate.toFixed(2)}</td>
-              <td class="right">${r.amount.toFixed(2)}</td>
-              <td class="no-print"><button type="button" class="danger" onclick="removeDraft(${i})">×</button></td>
-            </tr>`).join('')
-        : '<tr><td colspan="6">Draft खाली है</td></tr>';
+  const sku = $('skuIn').value.trim() || ('JSC-' + String(db.catalog.length + 1).padStart(2, '0'));
+  const cat = $('catIn').value.trim() || 'अन्य';
+  db.catalog.push({ id: 'c' + Date.now(), sku, name, cat, price });
 
-      const khataEntries = Object.entries(db.khata);
-      const totalKhata = khataEntries.reduce((s, [, v]) => s + Number(v || 0), 0);
-      document.getElementById('khataRows').innerHTML = khataEntries.length
-        ? khataEntries.map(([k, v]) => `
-            <tr>
-              <td>${escapeHtml(k)}</td>
-              <td class="right">${Number(v).toFixed(2)}</td>
-              <td class="no-print"><button type="button" onclick="settleKhata('${escapeJs(k)}')">Pay</button></td>
-            </tr>`).join('')
-        : '<tr><td colspan="3">कोई बकाया खाता नहीं</td></tr>';
+  $('skuIn').value = $('nameIn').value = $('catIn').value = $('priceIn').value = '';
+  save(); renderAll();
+  toast('“' + name + '” कैटलॉग में जुड़ गया ✔');
+}
 
-      document.getElementById('catSelect').innerHTML = '<option value="">-- Catalog से चुनें --</option>' +
-        db.catalog.map((c, i) => `<option value="${i}">${escapeHtml(c.name)} (₹${Number(c.price).toFixed(2)})</option>`).join('');
+function removeCatalog(id){
+  const it = db.catalog.find(c => c.id === id);
+  if (!it) return;
+  if (!confirm(`“${it.name}” को कैटलॉग से हटाना है?`)) return;
+  db.catalog = db.catalog.filter(c => c.id !== id);
+  save(); renderAll();
+  toast('हटा दिया गया', 'warn');
+}
 
-      document.getElementById('catalogRows').innerHTML = db.catalog.map(c => `
-        <tr><td>${escapeHtml(c.sku)}</td><td>${escapeHtml(c.name)}</td><td class="right">${Number(c.price).toFixed(2)}</td></tr>
-      `).join('');
+function renderChips(){
+  const cats = ['All', ...new Set(db.catalog.map(c => c.cat).filter(Boolean))];
+  $('catChips').innerHTML = cats.map(c =>
+    `<button class="chip ${c === activeCat ? 'active' : ''}" data-cat="${esc(c)}">${c === 'All' ? 'सभी' : esc(c)}</button>`
+  ).join('');
+}
 
-      const totalSales = db.bills.reduce((s, b) => s + Number(b.total || 0), 0);
-      document.getElementById('kpiSales').textContent = totalSales.toFixed(2);
-      document.getElementById('kpiBills').textContent = db.bills.length;
-      document.getElementById('kpiKhata').textContent = totalKhata.toFixed(2);
-      document.getElementById('kpiItems').textContent = db.catalog.length;
+function renderCatalog(){
+  renderChips();
+  const q = ($('searchCat').value || '').toLowerCase();
+  const list = db.catalog.filter(c => {
+    const okCat = activeCat === 'All' || c.cat === activeCat;
+    const okQ = !q || c.name.toLowerCase().includes(q) || c.sku.toLowerCase().includes(q);
+    return okCat && okQ;
+  });
 
-      document.getElementById('historyRows').innerHTML = db.bills.length
-        ? db.bills.slice(0, 25).map((b, idx) => `
-            <tr>
-              <td>#${b.billNo}</td>
-              <td>${escapeHtml(b.date)}</td>
-              <td>${escapeHtml(b.customer)}</td>
-              <td>${escapeHtml(b.mode)}</td>
-              <td class="right">${Number(b.total).toFixed(2)}</td>
-              <td class="no-print">${b.synced ? 'Synced' : `<button type="button" class="ghost" onclick="syncBillToRelay(db.bills[${idx}])">Sync</button>`}</td>
-            </tr>`).join('')
-        : '<tr><td colspan="6">अभी कोई बिल सेव नहीं है</td></tr>';
-    }
+  $('catalogTiles').innerHTML = list.length ? list.map(c => `
+    <button class="tile" data-add="${esc(c.id)}" title="${esc(c.name)}">
+      <button class="del" data-del="${esc(c.id)}" title="हटाएँ">×</button>
+      <div class="sku">${esc(c.sku)}</div>
+      <div class="name">${esc(c.name)}</div>
+      <div class="price">${money(c.price)}</div>
+      <span class="cat">${esc(c.cat)}</span>
+    </button>`).join('')
+    : '<div class="empty">कोई आइटम नहीं मिला</div>';
+}
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-    }
-    function escapeJs(s) {
-      return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    }
+/* ---------------- DRAFT / SLIP ---------------- */
+function addDraft(id){
+  const c = db.catalog.find(x => x.id === id);
+  if (!c) return;
+  const f = db.draft.find(x => x.id === id);
+  if (f) f.qty += 1;
+  else db.draft.push({ id: c.id, name: c.name, rate: c.price, qty: 1 });
+  save(); renderAll();
+}
 
-    render();
-  </script>
+function stepQty(i, d){
+  if (!db.draft[i]) return;
+  db.draft[i].qty += d;
+  if (db.draft[i].qty <= 0) db.draft.splice(i, 1);
+  save(); renderAll();
+}
+
+function removeDraft(i){
+  db.draft.splice(i, 1);
+  save(); renderAll();
+}
+
+function clearDraft(){
+  if (!db.draft.length) return;
+  if (!confirm('पूरा बिल खाली कर दें?')) return;
+  db.draft = [];
+  $('discIn').value = '';
+  save(); renderAll();
+  toast('बिल खाली हो गया');
+}
+
+function draftTotals(){
+  const sub = db.draft.reduce((s, x) => s + x.qty * x.rate, 0);
+  let disc = Number($('discIn').value || 0);
+  if (!isFinite(disc) || disc < 0) disc = 0;
+  if (disc > sub) disc = sub;
+  return { sub, disc, total: sub - disc };
+}
+
+function renderSlip(){
+  const { sub, disc, total } = draftTotals();
+
+  $('slipList').innerHTML = db.draft.length ? db.draft.map((x, i) => `
+    <div class="slip-item">
+      <div>
+        <strong>${esc(x.name)}</strong><br>
+        <small>${money(x.rate)} × ${x.qty}</small>
+      </div>
+      <div class="si-qty">
+        <button data-step="-1" data-i="${i}">−</button>
+        <span>${x.qty}</span>
+        <button data-step="1" data-i="${i}">+</button>
+      </div>
+      <div class="si-amt">${money(x.qty * x.rate)}</div>
+      <button class="si-del" data-remove="${i}" title="हटाएँ">×</button>
+    </div>`).join('')
+    : '<div class="empty">कैटलॉग टाइल पर क्लिक करके बिल बनाएँ 👈</div>';
+
+  $('subTotal').textContent  = money(sub);
+  $('discShow').textContent = '- ' + money(disc);
+  $('slipTotal').textContent = money(total);
+}
+
+/* ---------------- CHECKOUT ---------------- */
+function checkout(){
+  const { sub, disc, total } = draftTotals();
+  if (!db.draft.length || total <= 0){
+    toast('पहले कैटलॉग से आइटम जोड़ें', 'warn');
+    return;
+  }
+
+  const customer = $('custIn').value.trim() || 'Walk-in';
+  const mode = $('modeIn').value;
+
+  if (mode === 'Khata' && customer === 'Walk-in'){
+    toast('उधार के लिए ग्राहक का नाम ज़रूरी है', 'err');
+    $('custIn').focus();
+    return;
+  }
+
+  const bill = {
+    no: db.billNo++,
+    ts: Date.now(),
+    date: new Date().toLocaleString('en-IN', { dateStyle:'medium', timeStyle:'short' }),
+    customer, mode,
+    items: db.draft.map(x => ({ name:x.name, qty:x.qty, rate:x.rate })),
+    subtotal: sub, discount: disc, total,
+    synced: false
+  };
+
+  if (mode === 'Khata'){
+    db.khata[customer] = Number(db.khata[customer] || 0) + total;
+  }
+
+  db.bills.unshift(bill);
+  db.draft = [];
+  $('custIn').value = '';
+  $('discIn').value = '';
+  save(); renderAll();
+
+  showReceipt(bill);
+  toast('बिल #' + bill.no + ' सेव हो गया ✔');
+
+  /* relay sync (fire & forget) */
+  if (db.shop.relay){
+    fetch(db.shop.relay, {
+      method:'POST', mode:'no-cors',
+      headers:{ 'Content-Type':'text/plain' },
+      body: JSON.stringify(bill)
+    }).then(() => { bill.synced = true; save(); renderAll(); }).catch(() => {});
+  }
+}
+
+/* ---------------- KHATA ---------------- */
+function settle(name){
+  const cur = Number(db.khata[name] || 0);
+  const raw = prompt(`${name} से प्राप्त राशि (बकाया ${money(cur)})`, cur);
+  if (raw === null) return;
+  const amt = Number(raw || 0);
+  if (!isFinite(amt) || amt <= 0) return;
+
+  const paid = Math.min(amt, cur);
+  db.khata[name] = Math.max(0, cur - paid);
+  if (db.khata[name] === 0) delete db.khata[name];
+
+  db.payments.unshift({ name, amount: paid, date: new Date().toLocaleString('en-IN') });
+  save(); renderAll();
+  toast(`${name} से ${money(paid)} प्राप्त ✔`);
+}
+
+function renderKhata(){
+  const entries = Object.entries(db.khata);
+  const sum = entries.reduce((s, [, v]) => s + Number(v || 0), 0);
+
+  $('khataList').innerHTML = entries.length ? entries
+    .sort((a, b) => Number(b[1]) - Number(a[1]))
+    .map(([k, v]) => `
+      <div class="row-card">
+        <div>
+          <strong>${esc(k)}</strong><br>
+          <small style="color:var(--gold)">बकाया: ${money(v)}</small>
+        </div>
+        <button class="btn emerald no-print" data-settle="${esc(k)}">₹ Receive</button>
+      </div>`).join('')
+    : '<div class="empty">कोई बकाया खाता नहीं 🎉</div>';
+
+  return sum;
+}
+
+/* ---------------- HISTORY ---------------- */
+function renderHistory(){
+  const q = ($('searchHist').value || '').toLowerCase();
+  const list = db.bills.filter(b =>
+    !q || String(b.no).includes(q) || String(b.customer).toLowerCase().includes(q)
+  ).slice(0, 40);
+
+  $('histList').innerHTML = list.length ? list.map(b => `
+    <div class="row-card">
+      <div>
+        <strong>#${b.no} • ${esc(b.customer)}</strong><br>
+        <small>${esc(b.date)}</small>
+        <span class="badge ${String(b.mode).toLowerCase()}">${esc(b.mode)}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:9px;">
+        <strong style="color:var(--gold)">${money(b.total)}</strong>
+        <button class="btn no-print" data-bill="${b.no}" title="रसीद देखें">🧾</button>
+      </div>
+    </div>`).join('')
+    : '<div class="empty">अभी कोई बिल नहीं</div>';
+}
+
+/* ---------------- RECEIPT ---------------- */
+function receiptHTML(bill){
+  const items = bill.items || [];
+  const rows = items.map((it, i) => `
+    <tr>
+      <td class="c">${i + 1}</td>
+      <td>${esc(it.name)}</td>
+      <td class="c">${it.qty}</td>
+      <td class="r">${money(it.rate)}</td>
+      <td class="r">${money(it.qty * it.rate)}</td>
+    </tr>`).join('');
+
+  const sub = bill.subtotal ?? items.reduce((s, x) => s + x.qty * x.rate, 0);
+
+  return `
+  <div class="rcpt">
+    <div class="rcpt-head">
+      <h2>${esc(db.shop.name)}</h2>
+      <p>${esc(db.shop.addr)}</p>
+      ${(db.shop.phone || db.shop.gstin) ? `<p>${db.shop.phone ? 'मो: ' + esc(db.shop.phone) : ''}${db.shop.gstin ? ' • GSTIN: ' + esc(db.shop.gstin) : ''}</p>` : ''}
+    </div>
+
+    <div class="rcpt-bar">
+      <span><b>बिल नं:</b> ${esc(bill.no)}</span>
+      <span><b>दिनांक:</b> ${esc(bill.date)}</span>
+    </div>
+    <div class="rcpt-bar">
+      <span><b>ग्राहक:</b> ${esc(bill.customer)}</span>
+      <span><b>भुगतान:</b> ${esc(bill.mode)}</span>
+    </div>
+
+    <table class="rcpt-tbl">
+      <thead>
+        <tr><th class="c">क्र.</th><th>विवरण</th><th class="c">मात्रा</th><th class="r">दर</th><th class="r">राशि</th></tr>
+      </thead>
+      <tbody>${rows || '<tr><td colspan="5" class="c">—</td></tr>'}</tbody>
+    </table>
+
+    <div class="rcpt-tot">
+      <div><span>उप-योग</span><span>${money(sub)}</span></div>
+      ${bill.discount ? `<div><span>छूट</span><span>− ${money(bill.discount)}</span></div>` : ''}
+      <div class="grand"><span>कुल देय</span><span>${money(bill.total)}</span></div>
+    </div>
+
+    <p class="rcpt-note">${esc(db.shop.footer || '')}</p>
+    <div class="rcpt-sign"><span>ग्राहक हस्ताक्षर</span><span>संचालक / मुहर</span></div>
+  </div>`;
+}
+
+let currentBill = null;
+
+function showReceipt(bill){
+  currentBill = bill;
+  $('modalBody').innerHTML = receiptHTML(bill);
+  $('modal').classList.add('open');
+}
+
+function closeModal(){
+  $('modal').classList.remove('open');
+  currentBill = null;
+}
+
+function printCurrent(){
+  if (!currentBill) { toast('कोई बिल नहीं', 'warn'); return; }
+  $('printArea').innerHTML = receiptHTML(currentBill);
+  window.print();
+}
+
+function printLast(){
+  if (!db.bills.length) { toast('पहले कोई बिल बनाएँ', 'warn'); return; }
+  currentBill = db.bills[0];
+  $('printArea').innerHTML = receiptHTML(currentBill);
+  window.print();
+}
+
+/* ---------------- BACKUP ---------------- */
+function exportBackup(){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type:'application/json' }));
+  a.download = `jsc-pos-backup-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(a.href);
+  toast('बैकअप डाउनलोड हो गया ✔');
+}
+
+/* ---------------- RENDER ALL ---------------- */
+function renderAll(){
+  /* header */
+  $('shopNameUi').textContent = db.shop.name;
+  $('shopMetaUi').textContent = [db.shop.addr, db.shop.phone].filter(Boolean).join(' • ');
+
+  $('inShop').value   = db.shop.name;
+  $('inAddr').value   = db.shop.addr;
+  $('inPhone').value  = db.shop.phone || '';
+  $('inGstin').value  = db.shop.gstin || '';
+  $('inFooter').value = db.shop.footer || '';
+  $('inRelay').value  = db.shop.relay || '';
+
+  $('syncBadge').textContent = db.shop.relay ? '● Relay Active' : '● Local Ready';
+  $('billNo').textContent = db.billNo;
+
+  /* catalog + slip */
+  renderCatalog();
+  renderSlip();
+
+  /* KPIs */
+  const today = todayKey();
+  const todaySales = db.bills
+    .filter(b => b.ts && new Date(b.ts).toDateString() === today)
+    .reduce((s, b) => s + Number(b.total || 0), 0);
+
+  const khataSum = renderKhata();
+
+  $('kSales').textContent = money(todaySales);
+  $('kBills').textContent = db.bills.length;
+  $('kKhata').textContent = money(khataSum);
+  $('kCat').textContent   = db.catalog.length;
+
+  renderHistory();
+}
+
+/* ---------------- EVENT DELEGATION ---------------- */
+$('catalogTiles').addEventListener('click', e => {
+  const del = e.target.closest('[data-del]');
+  if (del) { e.stopPropagation(); removeCatalog(del.dataset.del); return; }
+  const add = e.target.closest('[data-add]');
+  if (add) addDraft(add.dataset.add);
+});
+
+$('catChips').addEventListener('click', e => {
+  const chip = e.target.closest('[data-cat]');
+  if (!chip) return;
+  activeCat = chip.dataset.cat;
+  renderCatalog();
+});
+
+$('slipList').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  if (btn.dataset.step !== undefined) stepQty(Number(btn.dataset.i), Number(btn.dataset.step));
+  else if (btn.dataset.remove !== undefined) removeDraft(Number(btn.dataset.remove));
+});
+
+$('khataList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-settle]');
+  if (btn) settle(btn.dataset.settle);
+});
+
+$('histList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-bill]');
+  if (!btn) return;
+  const bill = db.bills.find(b => String(b.no) === btn.dataset.bill);
+  if (bill) showReceipt(bill);
+});
+
+/* keyboard shortcuts */
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.ctrlKey && e.key === 'Enter'){ e.preventDefault(); checkout(); }
+});
+
+/* ---------------- INIT ---------------- */
+$('year').textContent = new Date().getFullYear();
+document.documentElement.dataset.theme = db.settings.theme || 'dark';
+$('themeBtn').textContent = (db.settings.theme === 'light') ? '🌙 Dark' : '☀ Light';
+applyLang();
+renderAll();
+</script>
 </body>
 </html>
