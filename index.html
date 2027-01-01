@@ -1,15 +1,488 @@
-<!doctype html>
-<html lang="hi" data-theme="light">
+<!DOCTYPE html>
+<html lang="hi">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#2563eb" />
-  <title>3D Multi-Tenant Billing &amp; Khata PWA</title>
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./src/styles/theme-3d.css" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Jaiswal Shopping Center — 3D Billing & Khata PWA</title>
+  <style>
+    :root {
+      --bg: #e2e8f0;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #1d4ed8;
+      --warn: #b45309;
+      --border: #cbd5e1;
+      --shadow: 0 14px 30px rgba(15, 23, 42, 0.12);
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top left, #f8fafc, var(--bg));
+      color: var(--ink);
+      padding: 16px;
+      min-height: 100vh;
+    }
+    .stage {
+      margin: 0 auto;
+      transition: max-width 0.25s ease;
+      max-width: 1220px;
+    }
+    .stage.view-mobile { max-width: 430px; }
+    .stage.view-tablet { max-width: 820px; }
+    .stage.view-desktop { max-width: 1220px; }
+
+    .card-3d {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,0.8);
+      transform: translateY(0);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-3d:hover { transform: translateY(-2px); }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand h1 { margin: 0; font-size: 21px; letter-spacing: -0.2px; }
+    .brand p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: #f1f5f9; }
+    .seg button { border: none; background: transparent; color: var(--ink); padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .seg button.active { background: var(--ink); color: #fff; }
+
+    button, input, select {
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.blue { background: var(--accent); }
+    button.warn { background: var(--warn); }
+    button.ghost { background: #e2e8f0; color: var(--ink); }
+    button.danger { background: #b91c1c; padding: 5px 9px; font-size: 12px; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: linear-gradient(145deg, #ffffff, #f8fafc);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 6px 14px rgba(15,23,42,0.06);
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 20px; font-weight: 800; margin-top: 4px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 9px; margin-bottom: 10px; }
+
+    h2, h3 { margin: 0 0 10px; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; }
+    th { background: #f1f5f9; }
+    .right { text-align: right; }
+    .total-box { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 18px; font-weight: 800; }
+
+    .stamp-row {
+      display: none;
+      justify-content: space-between;
+      margin-top: 26px;
+      padding-top: 12px;
+      border-top: 1px dashed #000;
+      font-size: 12px;
+    }
+    .status-msg { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .stage, .stage.view-mobile, .stage.view-tablet { max-width: 100%; }
+      .no-print { display: none !important; }
+      .card-3d, .kpi { box-shadow: none; border: 1px solid #000; border-radius: 0; transform: none; }
+      .stamp-row { display: flex; }
+      th { background: #eee !important; -webkit-print-color-adjust: exact; }
+    }
+  </style>
 </head>
 <body>
-  <div id="appRoot"></div>
-  <script type="module" src="./src/app.js"></script>
+  <div class="stage view-desktop" id="stage">
+    <div class="card-3d topbar">
+      <div class="brand">
+        <h1 id="uiShopName">Jaiswal Shopping Center</h1>
+        <p id="uiShopMeta">शिवनगर कॉलोनी, बटकाखापा, तहसील हर्रई, जिला छिंदवाड़ा, MP 480224</p>
+      </div>
+      <div class="toolbar no-print">
+        <div class="seg" title="Preview Size">
+          <button type="button" id="vMob" onclick="setView('mobile')">Mobile</button>
+          <button type="button" id="vTab" onclick="setView('tablet')">Tablet</button>
+          <button type="button" id="vDesk" class="active" onclick="setView('desktop')">Desktop</button>
+        </div>
+        <button type="button" class="ghost" onclick="toggleLang()" id="btnLang">English</button>
+        <button type="button" class="blue" onclick="window.print()" id="btnPrint">A4 Print</button>
+        <button type="button" class="warn" onclick="exportJSON()" id="btnBackup">JSON Backup</button>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="label" id="lblSales">आज की बिक्री (Sales)</div><div class="val">₹<span id="kpiSales">0.00</span></div></div>
+      <div class="kpi"><div class="label" id="lblBills">कुल बिल (Bills)</div><div class="val"><span id="kpiBills">0</span></div></div>
+      <div class="kpi"><div class="label" id="lblKhata">कुल बकाया खाता (Khata)</div><div class="val">₹<span id="kpiKhata">0.00</span></div></div>
+      <div class="kpi"><div class="label" id="lblItems">कैटलॉग आइटम (Items)</div><div class="val"><span id="kpiItems">0</span></div></div>
+    </div>
+
+    <div class="card-3d no-print" style="margin-bottom:14px;">
+      <h2 id="hSetup">दुकान व Apps Script सेटअप (Shop Setup)</h2>
+      <div class="form-grid">
+        <input id="sName" placeholder="दुकान का नाम / Shop Name" />
+        <input id="sAddr" placeholder="पता / Address" />
+        <input id="sPhone" placeholder="फ़ोन / GSTIN" />
+        <input id="sRelay" placeholder="Apps Script Web App URL (Optional)" />
+        <button type="button" onclick="saveSetup()" id="btnSaveSetup">Save Setup</button>
+      </div>
+      <div class="status-msg" id="relayStatus">Offline/localStorage active. Relay URL डालने पर बिल Sheet में भी सिंक होंगे।</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card-3d">
+        <h2 id="hBill">नया बिल (New Bill)</h2>
+        <div class="form-grid no-print">
+          <input id="custName" placeholder="ग्राहक का नाम / Customer" />
+          <select id="payMode">
+            <option value="Cash">Cash (नकद)</option>
+            <option value="UPI">UPI</option>
+            <option value="Khata">Khata (उधार)</option>
+          </select>
+          <select id="catSelect" onchange="fillFromCatalog()">
+            <option value="">-- Catalog से चुनें --</option>
+          </select>
+          <input id="itemName" placeholder="आइटम का नाम" />
+          <input id="itemQty" type="number" min="1" step="1" value="1" placeholder="Qty" />
+          <input id="itemRate" type="number" min="0" step="0.01" placeholder="Rate ₹" />
+          <button type="button" onclick="addItem()" id="btnAddItem">Add Item</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Item</th>
+              <th class="right">Qty</th>
+              <th class="right">Rate</th>
+              <th class="right">Amount</th>
+              <th class="no-print">Del</th>
+            </tr>
+          </thead>
+          <tbody id="billRows"></tbody>
+        </table>
+
+        <div class="total-box">
+          <span>Bill #<span id="billNo">101</span></span>
+          <span>Total: ₹<span id="billTotal">0.00</span></span>
+        </div>
+
+        <div class="toolbar no-print" style="margin-top:10px;">
+          <button type="button" onclick="saveBill()" id="btnSaveBill">Save Bill & Sync</button>
+          <button type="button" class="ghost" onclick="clearDraft()" id="btnClear">Clear</button>
+        </div>
+
+        <div class="stamp-row">
+          <div>ग्राहक हस्ताक्षर / Customer Sign</div>
+          <div>मुहर व संचालक हस्ताक्षर / Stamp & Sign (HP 1005 Print)</div>
+        </div>
+      </div>
+
+      <div class="card-3d">
+        <h2 id="hKhata">खाता बही (Khata Ledger)</h2>
+        <table>
+          <thead>
+            <tr><th>Customer</th><th class="right">Balance (₹)</th><th class="no-print">Action</th></tr>
+          </thead>
+          <tbody id="khataRows"></tbody>
+        </table>
+
+        <h3 style="margin-top:18px;" id="hCatalog">कैटलॉग व बारकोड / SKU</h3>
+        <div class="form-grid no-print">
+          <input id="cSku" placeholder="SKU / Barcode" />
+          <input id="cName" placeholder="Product Name" />
+          <input id="cPrice" type="number" min="0" step="0.01" placeholder="Price ₹" />
+          <button type="button" class="blue" onclick="addCatalog()">Add Catalog</button>
+        </div>
+        <table>
+          <thead><tr><th>SKU</th><th>Product</th><th class="right">Rate</th></tr></thead>
+          <tbody id="catalogRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-3d">
+      <h2 id="hHistory">हाल के बिल (Recent Bills)</h2>
+      <table>
+        <thead>
+          <tr><th>Bill #</th><th>Date</th><th>Customer</th><th>Mode</th><th class="right">Total (₹)</th><th class="no-print">Sync</th></tr>
+        </thead>
+        <tbody id="historyRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'jaiswal_billing_3d_pwa_v2';
+    let lang = 'hi';
+
+    const defaultData = {
+      shop: {
+        name: 'Jaiswal Shopping Center',
+        addr: 'शिवनगर कॉलोनी, बटकाखापा, तहसील हर्रई, जिला छिंदवाड़ा, MP 480224',
+        phone: '',
+        relayUrl: ''
+      },
+      nextBillNo: 101,
+      draft: [],
+      catalog: [
+        { sku: 'JSC-001', name: 'General Item', price: 100 }
+      ],
+      khata: {},
+      bills: []
+    };
+
+    let db = loadDB();
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultData);
+        return Object.assign(structuredClone(defaultData), JSON.parse(raw));
+      } catch {
+        return structuredClone(defaultData);
+      }
+    }
+
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      render();
+    }
+
+    function setView(mode) {
+      const stage = document.getElementById('stage');
+      stage.className = 'stage view-' + mode;
+      ['mobile', 'tablet', 'desktop'].forEach(m => {
+        const el = document.getElementById('v' + (m === 'mobile' ? 'Mob' : m === 'tablet' ? 'Tab' : 'Desk'));
+        el.classList.toggle('active', m === mode);
+      });
+    }
+
+    function toggleLang() {
+      lang = lang === 'hi' ? 'en' : 'hi';
+      document.getElementById('btnLang').textContent = lang === 'hi' ? 'English' : 'हिंदी';
+      document.getElementById('hSetup').textContent = lang === 'hi' ? 'दुकान व Apps Script सेटअप' : 'Shop & Apps Script Setup';
+      document.getElementById('hBill').textContent = lang === 'hi' ? 'नया बिल' : 'New Bill';
+      document.getElementById('hKhata').textContent = lang === 'hi' ? 'खाता बही (Khata)' : 'Khata Ledger';
+      document.getElementById('hHistory').textContent = lang === 'hi' ? 'हाल के बिल' : 'Recent Bills';
+    }
+
+    function saveSetup() {
+      db.shop.name = document.getElementById('sName').value.trim() || defaultData.shop.name;
+      db.shop.addr = document.getElementById('sAddr').value.trim() || defaultData.shop.addr;
+      db.shop.phone = document.getElementById('sPhone').value.trim();
+      db.shop.relayUrl = document.getElementById('sRelay').value.trim();
+      saveDB();
+    }
+
+    function addCatalog() {
+      const sku = (document.getElementById('cSku').value.trim() || ('JSC-' + (db.catalog.length + 1)));
+      const name = document.getElementById('cName').value.trim();
+      const price = Number(document.getElementById('cPrice').value || 0);
+      if (!name) return;
+      db.catalog.push({ sku, name, price });
+      document.getElementById('cSku').value = '';
+      document.getElementById('cName').value = '';
+      document.getElementById('cPrice').value = '';
+      saveDB();
+    }
+
+    function fillFromCatalog() {
+      const idx = Number(document.getElementById('catSelect').value);
+      if (Number.isNaN(idx) || !db.catalog[idx]) return;
+      document.getElementById('itemName').value = db.catalog[idx].name;
+      document.getElementById('itemRate').value = db.catalog[idx].price;
+    }
+
+    function addItem() {
+      const name = document.getElementById('itemName').value.trim();
+      const qty = Number(document.getElementById('itemQty').value || 0);
+      const rate = Number(document.getElementById('itemRate').value || 0);
+      if (!name || qty <= 0 || rate < 0) return;
+      db.draft.push({ name, qty, rate, amount: qty * rate });
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemRate').value = '';
+      document.getElementById('itemQty').value = 1;
+      saveDB();
+    }
+
+    function removeDraft(i) {
+      db.draft.splice(i, 1);
+      saveDB();
+    }
+
+    function clearDraft() {
+      db.draft = [];
+      saveDB();
+    }
+
+    async function syncBillToRelay(bill) {
+      if (!db.shop.relayUrl) return false;
+      try {
+        await fetch(db.shop.relayUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'bill', shop: db.shop.name, bill })
+        });
+        bill.synced = true;
+        saveDB();
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    async function saveBill() {
+      const total = db.draft.reduce((s, r) => s + r.amount, 0);
+      if (!total) return alert('पहले आइटम जोड़ें।');
+      const customer = document.getElementById('custName').value.trim() || 'Walk-in';
+      const mode = document.getElementById('payMode').value;
+      const bill = {
+        billNo: db.nextBillNo++,
+        date: new Date().toLocaleString('en-IN'),
+        customer,
+        mode,
+        items: [...db.draft],
+        total,
+        synced: false
+      };
+      if (mode === 'Khata') {
+        db.khata[customer] = (db.khata[customer] || 0) + total;
+      }
+      db.bills.unshift(bill);
+      db.draft = [];
+      document.getElementById('custName').value = '';
+      saveDB();
+      await syncBillToRelay(bill);
+    }
+
+    function settleKhata(name) {
+      const current = Number(db.khata[name] || 0);
+      const amt = Number(prompt(`${name} से प्राप्त राशि (Balance ₹${current.toFixed(2)})`, current) || 0);
+      if (amt <= 0) return;
+      db.khata[name] = Math.max(0, current - amt);
+      saveDB();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `jaiswal-billing-backup-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function render() {
+      document.getElementById('uiShopName').textContent = db.shop.name;
+      document.getElementById('uiShopMeta').textContent = [db.shop.addr, db.shop.phone].filter(Boolean).join(' | ');
+      document.getElementById('sName').value = db.shop.name;
+      document.getElementById('sAddr').value = db.shop.addr;
+      document.getElementById('sPhone').value = db.shop.phone;
+      document.getElementById('sRelay').value = db.shop.relayUrl;
+      document.getElementById('relayStatus').textContent = db.shop.relayUrl
+        ? `Relay Connected: ${db.shop.relayUrl}`
+        : 'Offline/localStorage active. Relay URL डालने पर बिल Sheet में भी सिंक होंगे।';
+
+      document.getElementById('billNo').textContent = db.nextBillNo;
+      const draftTotal = db.draft.reduce((s, r) => s + r.amount, 0);
+      document.getElementById('billTotal').textContent = draftTotal.toFixed(2);
+
+      document.getElementById('billRows').innerHTML = db.draft.length
+        ? db.draft.map((r, i) => `
+            <tr>
+              <td>${i + 1}</td>
+              <td>${escapeHtml(r.name)}</td>
+              <td class="right">${r.qty}</td>
+              <td class="right">${r.rate.toFixed(2)}</td>
+              <td class="right">${r.amount.toFixed(2)}</td>
+              <td class="no-print"><button type="button" class="danger" onclick="removeDraft(${i})">×</button></td>
+            </tr>`).join('')
+        : '<tr><td colspan="6">Draft खाली है</td></tr>';
+
+      const khataEntries = Object.entries(db.khata);
+      const totalKhata = khataEntries.reduce((s, [, v]) => s + Number(v || 0), 0);
+      document.getElementById('khataRows').innerHTML = khataEntries.length
+        ? khataEntries.map(([k, v]) => `
+            <tr>
+              <td>${escapeHtml(k)}</td>
+              <td class="right">${Number(v).toFixed(2)}</td>
+              <td class="no-print"><button type="button" onclick="settleKhata('${escapeJs(k)}')">Pay</button></td>
+            </tr>`).join('')
+        : '<tr><td colspan="3">कोई बकाया खाता नहीं</td></tr>';
+
+      document.getElementById('catSelect').innerHTML = '<option value="">-- Catalog से चुनें --</option>' +
+        db.catalog.map((c, i) => `<option value="${i}">${escapeHtml(c.name)} (₹${Number(c.price).toFixed(2)})</option>`).join('');
+
+      document.getElementById('catalogRows').innerHTML = db.catalog.map(c => `
+        <tr><td>${escapeHtml(c.sku)}</td><td>${escapeHtml(c.name)}</td><td class="right">${Number(c.price).toFixed(2)}</td></tr>
+      `).join('');
+
+      const totalSales = db.bills.reduce((s, b) => s + Number(b.total || 0), 0);
+      document.getElementById('kpiSales').textContent = totalSales.toFixed(2);
+      document.getElementById('kpiBills').textContent = db.bills.length;
+      document.getElementById('kpiKhata').textContent = totalKhata.toFixed(2);
+      document.getElementById('kpiItems').textContent = db.catalog.length;
+
+      document.getElementById('historyRows').innerHTML = db.bills.length
+        ? db.bills.slice(0, 25).map((b, idx) => `
+            <tr>
+              <td>#${b.billNo}</td>
+              <td>${escapeHtml(b.date)}</td>
+              <td>${escapeHtml(b.customer)}</td>
+              <td>${escapeHtml(b.mode)}</td>
+              <td class="right">${Number(b.total).toFixed(2)}</td>
+              <td class="no-print">${b.synced ? 'Synced' : `<button type="button" class="ghost" onclick="syncBillToRelay(db.bills[${idx}])">Sync</button>`}</td>
+            </tr>`).join('')
+        : '<tr><td colspan="6">अभी कोई बिल सेव नहीं है</td></tr>';
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function escapeJs(s) {
+      return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    render();
+  </script>
 </body>
 </html>
